@@ -1,5 +1,5 @@
 {
-  "provider": "mediafire",
+  "provider": "pcloud",
   "pcloud": {
     "code": "kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF",
     "publicUrl": "https://u.pcloud.link/publink/show?code=kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF"
@@ -22,9 +22,9 @@
     "message": "Toca \"Ver galería\" para ver y descargar tus videos.",
     "business": "Univerzoom 360",
     "ad": "Tus momentos en 360°.",
-    "logo": "",
-    "phone": "",
-    "whatsapp": "",
+    "logo": "https://i.imgur.com/n2hZfbG.png",
+    "phone": "5527058906",
+    "whatsapp": "5527058906",
     "instagram": "",
     "facebook": "",
     "tiktok": "",
@@ -32,5 +32,5 @@
     "x": "",
     "website": ""
   },
-  "updated": 1797448857615
+  "updated": 1797448948655
 }
