@@ -1,36 +1,36 @@
 {
-    "provider":  "pcloud",
-    "pcloud":  {
-                   "code":  "kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF",
-                   "publicUrl":  "https://u.pcloud.link/publink/show?code=kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF"
-               },
-    "drive":  {
-                  "folderUrl":  "",
-                  "proxy":  ""
-              },
-    "onedrive":  {
-                     "folderUrl":  ""
-                 },
-    "mediafire":  {
-                      "folderUrl":  ""
-                  },
-    "brand":  {
-                  "enabled":  true,
-                  "showOnLoad":  true,
-                  "embedOriginal":  false,
-                  "title":  "Univerzoom 360",
-                  "message":  "Toca â€œVer galerÃ­aâ€ para ver y descargar tus videos.",
-                  "business":  "Univerzoom 360",
-                  "ad":  "Tus momentos en 360Â°.",
-                  "logo":  "",
-                  "phone":  "",
-                  "whatsapp":  "",
-                  "instagram":  "",
-                  "facebook":  "",
-                  "tiktok":  "",
-                  "youtube":  "",
-                  "x":  "",
-                  "website":  ""
-              },
-    "updated":  1797447268995
+  "provider": "drive",
+  "pcloud": {
+    "code": "kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF",
+    "publicUrl": "https://u.pcloud.link/publink/show?code=kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF"
+  },
+  "drive": {
+    "folderUrl": "https://drive.google.com/drive/folders/1-LfpauloF2IeWiKLVhdS0SIdiNwxRpew?usp=sharing",
+    "proxy": ""
+  },
+  "onedrive": {
+    "folderUrl": ""
+  },
+  "mediafire": {
+    "folderUrl": ""
+  },
+  "brand": {
+    "enabled": true,
+    "showOnLoad": true,
+    "embedOriginal": false,
+    "title": "Univerzoom 360",
+    "message": "Toca â€œVer galerÃ­aâ€ para ver y descargar tus videos.",
+    "business": "Univerzoom 360",
+    "ad": "Tus momentos en 360Â°.",
+    "logo": "",
+    "phone": "",
+    "whatsapp": "",
+    "instagram": "",
+    "facebook": "",
+    "tiktok": "",
+    "youtube": "",
+    "x": "",
+    "website": ""
+  },
+  "updated": 1797448711228
 }
