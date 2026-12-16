@@ -1,0 +1,28 @@
+{
+  "provider": "pcloud",
+  "pcloud": {
+    "code": "kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF",
+    "publicUrl": "https://u.pcloud.link/publink/show?code=kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF"
+  },
+  "drive": { "folderUrl": "", "proxy": "" },
+  "onedrive": { "folderUrl": "" },
+  "mediafire": { "folderUrl": "" },
+  "brand": {
+    "enabled": true,
+    "showOnLoad": true,
+    "embedOriginal": false,
+    "title": "Univerzoom 360",
+    "message": "Toca “Ver galería” para ver y descargar tus videos.",
+    "business": "Univerzoom 360",
+    "ad": "Tus momentos en 360°.",
+    "logo": "",
+    "phone": "",
+    "whatsapp": "",
+    "instagram": "",
+    "facebook": "",
+    "tiktok": "",
+    "youtube": "",
+    "x": "",
+    "website": ""
+  }
+}

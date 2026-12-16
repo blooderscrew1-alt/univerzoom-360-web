@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a0614">
+  <title>Univerzoom 360°</title>
+  <meta name="referrer" content="no-referrer">
+  <style>
+:root{--bg:#0a0614;--tx:#f4f1ff;--mut:#a79fc4;--pink:#ff2bd6;--cyan:#22e6ff;--vio:#8a5cff;--yel:#ffd23f;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+body.noscroll{overflow:hidden}
+a{color:inherit}
+.blob{position:fixed;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:.38;z-index:-3;animation:drift 16s ease-in-out infinite alternate}
+.blob.b1{background:var(--pink);top:-25vmax;left:-20vmax}
+.blob.b2{background:var(--cyan);top:10vh;right:-30vmax;animation-delay:-5s;opacity:.28}
+.blob.b3{background:var(--vio);bottom:-30vmax;left:10vw;animation-delay:-9s}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.15)}}
+.beam{position:fixed;bottom:-10vh;width:34vmax;height:115vh;transform-origin:50% 100%;background:linear-gradient(to top,rgba(var(--c),.42),transparent 72%);clip-path:polygon(42% 100%,58% 100%,100% 0,0 0);mix-blend-mode:screen;z-index:-2;opacity:.55;animation:sweep 7s ease-in-out infinite alternate;pointer-events:none}
+.beam.s1{--c:255,43,214;left:2%}
+.beam.s2{--c:34,230,255;left:36%;animation-delay:-3s;animation-duration:9s}
+.beam.s3{--c:255,210,63;left:68%;animation-delay:-5s;animation-duration:8s}
+@keyframes sweep{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+#confetti{position:fixed;inset:0;z-index:90;pointer-events:none}
+.shim{background:linear-gradient(90deg,var(--pink),var(--yel),var(--cyan),var(--vio),var(--pink));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shim 6s linear infinite}
+@keyframes shim{to{background-position:300% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:relative;width:var(--d,120px);height:var(--d,120px);border-radius:50%;flex:none}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--pink),var(--cyan),var(--vio),var(--yel),var(--pink));animation:spin 5s linear infinite;box-shadow:0 0 28px -4px var(--pink)}
+.ring .core{position:absolute;inset:max(2px,calc(var(--d,120px)*.04));border-radius:50%;background:#150a2b;display:grid;place-items:center;overflow:hidden;font-weight:900;font-size:calc(var(--d,120px)*.26);color:#fff}
+.ring .core img{max-width:80%;max-height:80%;object-fit:contain}
+.ring .orb{position:absolute;inset:-8%;animation:spin 3.2s linear infinite}
+.ring .orb::after{content:"";position:absolute;top:-4px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px var(--cyan)}
+.ring .o2{inset:-18%;animation-duration:5.5s;animation-direction:reverse}
+.ring .o2::after{width:7px;height:7px;margin-left:-3px;background:var(--yel);box-shadow:0 0 10px 3px var(--pink)}
+.ring.sm .orb::after{width:6px;height:6px;top:-3px;margin-left:-3px}
+.ring.sm .o2{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:19px}
+.logo .label{letter-spacing:-0.3px}
+main{max-width:1100px;margin:0 auto;padding:0 16px}
+.hero{text-align:center;display:grid;justify-items:center;gap:8px;padding:14px 0 6px}
+.hero .ring{animation:bob 4s ease-in-out infinite;margin:10px 0}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.hero h1{margin:4px 0 0;font-size:clamp(34px,10vw,64px);line-height:1.05;letter-spacing:-1px;font-weight:900}
+.sub{color:var(--mut);margin:0}
+.hero.mini .ring{--d:84px}.hero.mini h1{font-size:clamp(26px,7vw,40px)}
+.crumbs{color:var(--mut);font-size:14px;padding:6px 2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.crumbs a{color:var(--cyan);cursor:pointer;text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.tools{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0;background:rgba(10,6,20,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.search{flex:1 1 200px;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--tx);font:inherit;font-size:16px;outline:0;transition:box-shadow .2s,border-color .2s}
+.search::placeholder{color:rgba(244,241,255,.55)}
+.search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,230,255,.25)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.count{color:var(--mut);font-size:13px;margin:4px 2px 10px}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:700;color:#fff;text-decoration:none;cursor:pointer;background:linear-gradient(135deg,var(--pink),var(--vio));box-shadow:0 6px 24px -8px rgba(255,43,214,.8);transition:transform .15s,box-shadow .2s}
+.btn:hover{box-shadow:0 8px 30px -6px rgba(255,43,214,.9)}
+.btn:active{transform:scale(.95)}
+.btn.sec{background:var(--glass);border:1px solid var(--line);box-shadow:none}
+.btn.sec:hover{border-color:rgba(255,255,255,.3)}
+.btn.sec.on{background:linear-gradient(135deg,var(--pink),var(--vio));border-color:transparent}
+.btn.big{padding:14px 22px;font-size:17px}
+.btn.mini{padding:10px 8px;font-size:13px;width:100%}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}
+.go{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,43,214,.7)}70%{box-shadow:0 0 0 16px rgba(255,43,214,0)}100%{box-shadow:0 0 0 0 rgba(255,43,214,0)}}
+.icon{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:#fff;font-size:22px;cursor:pointer;flex:none}
+.icon:hover{border-color:rgba(255,255,255,.35)}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s,border-color .2s}
+.chip:hover{border-color:var(--cyan)}.chip:active{transform:scale(.94)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips.sm .chip{padding:5px 10px;font-size:12px;opacity:.85}
+.link{background:none;border:0;color:var(--cyan);font:inherit;font-size:13px;cursor:pointer;padding:4px;text-decoration:none}
+.link:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:18px;overflow:hidden;color:inherit;text-align:center;font:inherit;transition:transform .2s,box-shadow .25s,border-color .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 34px -12px rgba(255,43,214,.7);border-color:rgba(255,43,214,.55)}
+.pop{animation:popin .55s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes popin{0%{opacity:0;transform:scale(.55) translateY(24px)}100%{opacity:1;transform:none}}
+.th{position:relative;aspect-ratio:3/4;background:linear-gradient(160deg,#2a1450,#14082a);display:grid;place-items:center;cursor:pointer;overflow:hidden;border-radius:14px 14px 0 0;min-height:140px}
+.th::before{content:"🎬";font-size:34px;opacity:.35}
+.th.has-thumb::before,.th.ok::before{display:none}
+.th video,.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.th.ok video,.th.ok img,.th.has-thumb img{opacity:1}
+.play{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:18px;padding-left:3px;backdrop-filter:blur(4px);transition:transform .2s;pointer-events:none}
+.th:hover .play{transform:scale(1.18)}
+.filecard{padding:0;display:grid;gap:0;justify-items:stretch;text-align:left;overflow:hidden}
+.filecard .info{padding:10px 12px 0}
+.filecard .fname{font-weight:700;font-size:13px;word-break:break-word;line-height:1.35}
+.filecard .fmeta{color:var(--mut);font-size:12px;margin-top:4px}
+.filecard .acts{padding:10px 12px 12px}
+.adminbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}
+.lb{position:fixed;inset:0;z-index:60;background:#05020f;display:flex;flex-direction:column;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.lbbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.lbbar span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage{flex:1;min-height:0;padding:4px 12px}
+.lbfoot{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 12px;flex-wrap:wrap}
+.lbad{text-align:center;color:var(--mut);font-size:12px;font-style:italic;padding:0 16px max(12px,env(safe-area-inset-bottom));white-space:pre-line}
+.ov{position:fixed;inset:0;z-index:70;background:rgba(5,2,15,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto;animation:fade .25s}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes rot{to{--a:360deg}}
+.modal{position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;text-align:center;padding:28px 20px 22px;border-radius:28px;border:3px solid transparent;background:linear-gradient(#150a2b,#150a2b) padding-box,conic-gradient(from var(--a),var(--pink),var(--cyan),var(--vio),var(--yel),var(--pink)) border-box;display:grid;justify-items:center;gap:12px;animation:pop .75s cubic-bezier(.34,1.56,.64,1) both,rot 5s linear infinite}
+@keyframes pop{0%{transform:scale(.25) rotate(-8deg);opacity:0}55%{transform:scale(1.08) rotate(2deg);opacity:1}78%{transform:scale(.97)}100%{transform:none;opacity:1}}
+.pp{animation:pop2 .6s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(.3s + var(--k,0)*.12s)}
+@keyframes pop2{0%{transform:scale(0);opacity:0}100%{transform:none;opacity:1}}
+.modal h2{margin:4px 0 0;font-size:clamp(24px,7vw,32px);line-height:1.15;font-weight:900}
+.modal h3{margin:0;color:#fff}
+.modal .msg{margin:0;color:#e9e3ff;white-space:pre-line;overflow-wrap:anywhere}
+.modal .biz{margin:0;color:var(--yel);font-weight:800;letter-spacing:.3px}
+.modal .go{width:100%;margin-top:6px}
+.modal input,.modal textarea, .modal select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--tx);font:inherit;font-size:16px;outline:0}
+.modal textarea{min-height:80px;resize:vertical}
+.modal.sm{max-width:380px}
+.modal.sm .btn,.modal.sm input,.modal.sm textarea{width:100%}
+.fl{position:absolute;font-size:26px;animation:floaty 3.4s ease-in-out infinite;pointer-events:none}
+.f1{top:12px;left:14px}.f2{top:16px;right:16px;animation-delay:-1s}.f3{top:46%;left:8px;animation-delay:-2s;font-size:20px}.f4{top:50%;right:8px;animation-delay:-.5s;font-size:20px}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(8deg)}}
+.err{color:#ff7b95;font-size:14px;min-height:1em;width:100%}
+.panel{position:relative;width:100%;max-width:720px;max-height:92vh;overflow:auto;text-align:left;padding:20px;border-radius:20px;border:1px solid var(--line);background:#120a24;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.panel h2{margin:0 0 10px;font-size:22px}
+.panel h3{margin:14px 0 8px;font-size:14px;color:var(--cyan);text-transform:uppercase;letter-spacing:.04em}
+.panel label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+.panel input,.panel textarea,.panel select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font:inherit}
+.panel textarea{min-height:70px;resize:vertical}
+.panel .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.panel .row{grid-template-columns:1fr}}
+.panel .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:flex-end}
+.hint{font-size:12px;color:var(--mut);line-height:1.4;margin-top:6px}
+#foot{margin-top:38px;padding:22px 16px calc(26px + env(safe-area-inset-bottom));text-align:center;color:var(--mut);display:grid;gap:8px;justify-items:center;border-top:1px solid var(--line)}
+.flogo{max-height:38px;max-width:150px;object-fit:contain}
+.ad{margin:0;font-size:13px;font-style:italic;max-width:440px;white-space:pre-line;overflow-wrap:anywhere}
+.copy{opacity:.6}
+.embedWrap{margin-top:10px;border-radius:20px;background:rgba(0,0,0,.35);padding:3px;background-image:linear-gradient(#0a0614,#0a0614),conic-gradient(from var(--a,0deg),var(--pink),var(--cyan),var(--vio),var(--yel),var(--pink));background-origin:border-box;background-clip:padding-box,border-box;border:3px solid transparent;animation:rot 6s linear infinite}
+.embedBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(10,6,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap;border-radius:16px 16px 0 0}
+.embedBar span{color:var(--mut);font-size:13px}
+.embedFrameWrap{background:#05020f;border-radius:0 0 16px 16px;overflow:hidden}
+.embedFrame{width:100%;height:min(75vh,820px);border:0;display:block;background:#0b0718;color-scheme:dark}
+.embedNote{padding:10px 12px;color:var(--mut);font-size:12.5px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.beam{display:none}}
+/* rendimiento: solo se animan transform y opacity */
+.blob{filter:none;animation:none;opacity:.3}
+.blob.b1{background:radial-gradient(closest-side,var(--pink),transparent)}
+.blob.b2{background:radial-gradient(closest-side,var(--cyan),transparent);opacity:.22}
+.blob.b3{background:radial-gradient(closest-side,var(--vio),transparent)}
+.beam{mix-blend-mode:normal;opacity:.35;will-change:transform}
+.shim,.modal,.embedWrap,.go{animation:none}
+.modal{animation:pop .35s ease-out both}
+.tools{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,6,20,.94)}
+.ov,.embedBar,.play{backdrop-filter:none;-webkit-backdrop-filter:none}
+.ring::before{box-shadow:none}
+.card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.pop{animation:popin .3s ease-out backwards;animation-delay:calc(var(--i,0)*25ms)}
+@keyframes popin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* en pantallas táctiles: menos adornos en movimiento */
+@media(hover:none),(max-width:700px){.beam,.ring .o2{display:none}.card:hover{transform:none;box-shadow:none}}
+/* equipos modestos y mientras hay una ventana abierta */
+.lite .beam,.lite .blob.b2,.lite .ring .orb,.lite .fl{display:none}
+.lite *,.lite *::before,.lite *::after{animation:none!important;transition:none!important}
+.noscroll .beam,.noscroll .top .ring *,.noscroll .top .ring::before,.noscroll main *,.noscroll main *::before{animation-play-state:paused!important}
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="beam s1"></div><div class="beam s2"></div><div class="beam s3"></div>
+  <canvas id="confetti"></canvas>
+
+  <header class="top">
+    <div class="logo">
+      <div class="ring sm" style="--d:36px"><i class="orb"></i><i class="orb o2"></i><div class="core">360°</div></div>
+      <span class="shim label" id="brandTopTitle">Univerzoom 360</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="btn sec sm" id="btnAdmin" type="button">Admin</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+  <footer id="foot"></footer>
+
+  <div id="lb" class="lb" hidden>
+    <div class="lbbar"><span id="lbname"></span><button id="lbx" class="icon" aria-label="Cerrar">✕</button></div>
+    <div id="lbstage" class="stage"></div>
+    <div class="lbfoot">
+      <a id="lbdl" class="btn big go" href="#" target="_blank" rel="noopener noreferrer">⬇ Descargar</a>
+    </div>
+    <div id="lbad" class="lbad"></div>
+  </div>
+
+  <script>
+(function(){
+  const STORAGE_KEY = 'uz360_config_v3';
+  const GH_KEY = 'uz360_github_v1';
+  const ADMIN_USER = 'Univerzoom';
+  const ADMIN_PASS = 'estelita';
+  const REFRESH_MS = 60000;
+
+  const defaultConfig = {
+    provider: 'pcloud',
+    pcloud: {
+      code: 'kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF',
+      publicUrl: 'https://u.pcloud.link/publink/show?code=kZf4Q2JZ2PW7S8sxYdyD6ewRCaHeiL6qB9oTmvXwudDMyoVHbtxF'
+    },
+    drive: {
+      folderUrl: '',
+      proxy: ''
+    },
+    onedrive: { folderUrl: '' },
+    mediafire: { folderUrl: '' },
+    brand: {
+      enabled: true,
+      showOnLoad: true,
+      embedOriginal: false,
+      title: 'Univerzoom 360',
+      message: 'Toca “Ver galería” para ver y descargar tus videos.',
+      business: 'Univerzoom 360',
+      ad: 'Tus momentos en 360°.',
+      logo: '',
+      phone: '',
+      whatsapp: '',
+      instagram: '',
+      facebook: '',
+      tiktok: '',
+      youtube: '',
+      x: '',
+      website: ''
+    }
+  };
+
+  function loadConfig(){
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const prev = localStorage.getItem('vf_univerzoom_config_v2');
+        if (prev) {
+          const p2 = JSON.parse(prev.replace(/Villa Florentina/gi, 'Univerzoom 360'));
+          if (p2.brand) {
+            p2.brand.embedOriginal = false;
+            if (/sitio de origen/.test(p2.brand.message || '')) delete p2.brand.message;
+            if (/Vista personalizada/.test(p2.brand.ad || '')) delete p2.brand.ad;
+          }
+          raw = JSON.stringify(p2);
+        }
+      }
+      if (!raw) {
+        const old = localStorage.getItem('vf_univerzoom_config_v1');
+        if (old) {
+          const op = JSON.parse(old);
+          const cfg = JSON.parse(JSON.stringify(defaultConfig));
+          if (op.pcloud) cfg.pcloud = Object.assign({}, cfg.pcloud, op.pcloud);
+          if (op.brand) cfg.brand = Object.assign({}, cfg.brand, op.brand);
+          cfg.provider = 'pcloud';
+          return cfg;
+        }
+        return JSON.parse(JSON.stringify(defaultConfig));
+      }
+      const parsed = JSON.parse(raw);
+      const cfg = JSON.parse(JSON.stringify(defaultConfig));
+      if (parsed.provider) cfg.provider = parsed.provider;
+      if (parsed.pcloud) cfg.pcloud = Object.assign({}, cfg.pcloud, parsed.pcloud);
+      if (parsed.drive) cfg.drive = Object.assign({}, cfg.drive, parsed.drive);
+      if (parsed.onedrive) cfg.onedrive = Object.assign({}, cfg.onedrive, parsed.onedrive);
+      if (parsed.mediafire) cfg.mediafire = Object.assign({}, cfg.mediafire, parsed.mediafire);
+      if (parsed.driveManual && parsed.driveManual.publicUrl && !cfg.drive.folderUrl) cfg.drive.folderUrl = parsed.driveManual.publicUrl;
+      if (cfg.provider === 'drive_manual') cfg.provider = 'drive';
+      if (parsed.brand) cfg.brand = Object.assign({}, cfg.brand, parsed.brand);
+      if (parsed.updated) cfg.updated = parsed.updated;
+      if (typeof cfg.brand.embedOriginal !== 'boolean') cfg.brand.embedOriginal = false;
+      return cfg;
+    } catch(e){
+      return JSON.parse(JSON.stringify(defaultConfig));
+    }
+  }
+  function saveConfig(cfg){ cfg.updated = Date.now(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); return true; } catch(e){ return false; } }
+
+  /* ---- Publicación a GitHub: el token solo se guarda en el navegador del administrador ---- */
+  function loadGh(){
+    const d = { owner: 'blooderscrew1-alt', repo: 'univerzoom-360-web', branch: 'main', token: '', pages: 'https://blooderscrew1-alt.github.io/univerzoom-360-web/' };
+    try { const raw = localStorage.getItem(GH_KEY); if (raw) return Object.assign(d, JSON.parse(raw)); } catch (e) {}
+    return d;
+  }
+  function saveGh(g){ try { localStorage.setItem(GH_KEY, JSON.stringify(g)); return true; } catch (e) { return false; } }
+  function utf8b64(str){
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  async function githubApi(path, token, method, body){
+    const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' };
+    if (body) headers['Content-Type'] = 'application/json';
+    let r;
+    try {
+      r = await fetch('https://api.github.com' + path, { method: method || 'GET', headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    } catch (e) { throw new Error('Sin conexión con GitHub: ' + (e.message || e)); }
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  }
+
+  let adminOk = false;
+  let CFG = loadConfig();
+
+  /* ---- config.json público: la configuración que ve todo el mundo ---- */
+  function mergeInto(base, p){
+    const cfg = JSON.parse(JSON.stringify(base));
+    if (p.provider) cfg.provider = p.provider;
+    ['pcloud','drive','onedrive','mediafire','brand'].forEach(k => { if (p[k] && typeof p[k] === 'object') cfg[k] = Object.assign({}, cfg[k], p[k]); });
+    if (p.updated) cfg.updated = p.updated;
+    if (typeof cfg.brand.embedOriginal !== 'boolean') cfg.brand.embedOriginal = false;
+    return cfg;
+  }
+  async function loadRemoteConfig(){
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 3500);
+      const r = await fetch('config.json?_=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      if (!r.ok) return;
+      const remote = JSON.parse(await r.text());
+      let localHas = false;
+      try { localHas = !!localStorage.getItem(STORAGE_KEY); } catch (e) {}
+      /* Un visitante sin cambios locales usa config.json. El admin conserva lo suyo salvo que config.json sea más nuevo. */
+      if (!localHas || Number(remote.updated || 0) > Number(CFG.updated || 0)) CFG = mergeInto(defaultConfig, remote);
+    } catch (e) {}
+  }
+
+  const $ = s => document.querySelector(s);
+  const app = $('#app');
+  let itemsAll = [];
+  let sortMode = 'new';
+  let queryText = '';
+
+  function el(tag, props, ...children){
+    const e = document.createElement(tag);
+    if (props) {
+      for (const k in props) {
+        const v = props[k];
+        if (v === false || v == null) continue;
+        if (k === 'class') e.className = v;
+        else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (k === 'style') e.style.cssText = v;
+        else e.setAttribute(k, v);
+      }
+    }
+    children.flat().forEach(c => {
+      if (c == null || c === false) return;
+      e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    });
+    return e;
+  }
+
+  function sz(n){
+    if (n === null || n === undefined || n === '') return '—';
+    const num = Number(n);
+    if (!Number.isFinite(num) || num < 0) return '—';
+    const u = ['B','KB','MB','GB','TB'];
+    let i = 0, v = num;
+    while (v >= 1024 && i < 4) { v /= 1024; i++; }
+    return v.toFixed(i > 1 ? 1 : 0) + ' ' + u[i];
+  }
+  function when(v){
+    if (!v) return '—';
+    const d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    return d.toLocaleString('es-MX', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+  function isVidName(n){ return /\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i.test(n || ''); }
+  function isImgName(n){ return /\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(n || ''); }
+  function iconFor(name, isFolder){
+    if (isFolder) return '📁';
+    if (isVidName(name)) return '🎬';
+    if (isImgName(name)) return '🖼️';
+    if (/\.(pdf)$/i.test(name)) return '📄';
+    if (/\.(zip|rar|7z|tar|gz)$/i.test(name)) return '🗜️';
+    if (/\.(mp3|wav|flac|aac|m4a)$/i.test(name)) return '🎵';
+    if (/\.(doc|docx)$/i.test(name)) return '📝';
+    if (/\.(xls|xlsx|csv)$/i.test(name)) return '📊';
+    return '📄';
+  }
+  function pubThumbUrl(fileid){
+    return 'https://api.pcloud.com/getpubthumb?code=' + encodeURIComponent(CFG.pcloud.code) + '&fileid=' + encodeURIComponent(fileid) + '&size=256x256';
+  }
+  function driveThumbFromUrl(url){
+    if (!url) return '';
+    const m1 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m1) return 'https://drive.google.com/thumbnail?id=' + m1[1] + '&sz=w600';
+    const m2 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (m2) return 'https://drive.google.com/thumbnail?id=' + m2[1] + '&sz=w600';
+    return '';
+  }
+
+  const cv = document.getElementById('confetti');
+  const cx = cv.getContext('2d');
+  let P = [], W = 0, H = 0, raf = 0;
+  const LITE = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || !!(navigator.connection && navigator.connection.saveData);
+  if (LITE) document.documentElement.classList.add('lite');
+  const RM = LITE || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const COL = ['#ff2bd6','#22e6ff','#8a5cff','#ffd23f','#ffffff','#5dff9e'];
+  function fit(){ W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+  window.addEventListener('resize', fit); fit();
+  function burst(n){
+    n = n || 120;
+    if (RM) return;
+    for (let i = 0; i < Math.min(n, 70) && P.length < 90; i++){
+      const a = Math.random() * Math.PI * 2;
+      const s = 4 + Math.random() * 9;
+      P.push({ x: W/2, y: H*0.45, vx: Math.cos(a)*s, vy: Math.sin(a)*s - 5, g: 0.22, w: 5+Math.random()*7, h: 3+Math.random()*5, r: Math.random()*6, vr: (Math.random()-0.5)*0.5, c: COL[i % COL.length], amb: 0 });
+    }
+    kick();
+  }
+  function tapBurst(x, y){
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const n = LITE ? 8 : 16;
+    for (let i = 0; i < n && P.length < 140; i++){
+      const a = Math.random() * Math.PI * 2;
+      const s = 2 + Math.random() * 5;
+      P.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s - 3, g: 0.3, w: 4+Math.random()*5, h: 3+Math.random()*4, r: Math.random()*6, vr: (Math.random()-0.5)*0.5, c: COL[i % COL.length], amb: 0 });
+    }
+    if (!raf && P.length) raf = requestAnimationFrame(tick);
+  }
+  document.addEventListener('click', e => { if (e.detail) tapBurst(e.clientX, e.clientY); }, true);
+  function tick(){
+    raf = 0;
+    if (document.hidden) { P = []; }
+    cx.clearRect(0,0,W,H);
+    for (const p of P){
+      p.vy += p.g;
+      if (!p.amb) p.vx *= 0.99;
+      p.x += p.vx + (p.amb ? Math.sin(p.y/40)*0.6 : 0);
+      p.y += p.vy;
+      p.r += p.vr;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r);
+      cx.fillStyle = p.c; cx.globalAlpha = p.amb ? 0.75 : 1;
+      cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore();
+    }
+    P = P.filter(p => p.y < H + 20);
+    if (P.length) raf = requestAnimationFrame(tick);
+  }
+  function kick(){ if (!raf && !RM) raf = requestAnimationFrame(tick); }
+  document.addEventListener('visibilitychange', kick);
+
+  function ringEl(d, content){
+    return el('div', { class: 'ring', style: '--d:' + d + 'px' },
+      el('i', { class: 'orb' }), el('i', { class: 'orb o2' }),
+      el('div', { class: 'core' }, content)
+    );
+  }
+
+  function driveFolderId(u){
+    u = (u || '').trim();
+    let m = u.match(/\/folders\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/);
+    if (m) return m[1];
+    return /^[\w-]{15,}$/.test(u) ? u : '';
+  }
+  function currentOriginUrl(){
+    if (CFG.provider === 'pcloud') return CFG.pcloud.publicUrl || ('https://u.pcloud.link/publink/show?code=' + encodeURIComponent(CFG.pcloud.code));
+    if (CFG.provider === 'drive') { const id = driveFolderId(CFG.drive.folderUrl); return id ? 'https://drive.google.com/drive/folders/' + id : ''; }
+    if (CFG.provider === 'onedrive') return (CFG.onedrive.folderUrl || '').trim();
+    if (CFG.provider === 'mediafire') { const k = mfFolderKey(CFG.mediafire.folderUrl); return k ? 'https://www.mediafire.com/folder/' + k : ''; }
+    return '';
+  }
+  function currentEmbedUrl(){
+    if (CFG.provider === 'drive') { const id = driveFolderId(CFG.drive.folderUrl); return id ? 'https://drive.google.com/embeddedfolderview?id=' + id + '#grid' : ''; }
+    return currentOriginUrl();
+  }
+
+  /* ---- Utilidades compartidas: JSON directo o vía proxy ---- */
+  async function fetchJsonVia(url){
+    let last;
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { real: true });
+      return await r.json();
+    } catch (e) { if (e.real) throw e; last = e; }
+    for (const u of proxyList(url).slice(0, 4)) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = JSON.parse(await r.text());
+        goodProxy = u.split('?')[0];
+        return j;
+      } catch (e) { last = e; }
+    }
+    throw new Error((last && last.message) || 'sin respuesta');
+  }
+  function reduceTree(items){ return JSON.stringify(items, (k, v) => k === 'thumbUrl' ? undefined : v); }
+  function applyTree(items){
+    rootItems = items;
+    itemsAll = currentFolder();
+    const sig = reduceTree(rootItems);
+    const same = sig === lastData && !!document.querySelector('#gal .card');
+    lastData = sig;
+    renderCrumbs();
+    return same;
+  }
+
+  /* ---- OneDrive personal: enlace público de carpeta (API anónima de shares, sin clave) ---- */
+  const OD_API = 'https://api.onedrive.com/v1.0/shares/';
+  function odToken(u){
+    const b = btoa(unescape(encodeURIComponent((u || '').trim())));
+    return 'u!' + b.replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+  }
+  function odPath(p){ return p.split('/').map(encodeURIComponent).join('/'); }
+  async function loadOneDrive(parentPath, depth, state){
+    const tok = odToken(CFG.onedrive.folderUrl);
+    let url = OD_API + tok + (parentPath ? '/root:/' + odPath(parentPath) + ':' : '/root') + '/children?$expand=thumbnails&$top=200';
+    const raw = [];
+    while (url) {
+      const j = await fetchJsonVia(url);
+      (j.value || []).forEach(x => raw.push(x));
+      url = j['@odata.nextLink'] || '';
+    }
+    const items = [], subs = [];
+    for (const x of raw) {
+      const path = parentPath ? parentPath + '/' + x.name : x.name;
+      if (x.folder) {
+        const f = { name: x.name, isfolder: true, folderid: x.id, path, children: [], modified: x.lastModifiedDateTime };
+        items.push(f); subs.push(f);
+      } else {
+        const th = x.thumbnails && x.thumbnails[0];
+        items.push({
+          name: x.name, isfolder: false, fileid: x.id, path, size: x.size, modified: x.lastModifiedDateTime,
+          isVideo: !!x.video || isVidName(x.name), isImage: !!x.image || isImgName(x.name),
+          thumbUrl: th ? ((th.medium && th.medium.url) || (th.large && th.large.url) || '') : ''
+        });
+      }
+    }
+    if (depth < 3) {
+      await Promise.all(subs.map(async f => {
+        if (state.n++ >= 30) return;
+        try { f.children = await loadOneDrive(f.path, depth + 1, state); } catch (e) { f.children = []; }
+      }));
+    }
+    return items;
+  }
+
+  /* ---- MediaFire: enlace público de carpeta (API pública 1.5, sin sesión) ---- */
+  function mfFolderKey(u){
+    u = (u || '').trim();
+    const m = u.match(/\/folder\/([a-z0-9]+)/i) || u.match(/[?&]folder_key=([a-z0-9]+)/i);
+    if (m) return m[1];
+    return /^[a-z0-9]{10,16}$/i.test(u) ? u : '';
+  }
+  async function mfContent(key, type){
+    const out = [];
+    for (let chunk = 1; chunk <= 20; chunk++) {
+      const j = await fetchJsonVia('https://www.mediafire.com/api/1.5/folder/get_content.php?response_format=json&folder_key=' + encodeURIComponent(key) + '&content_type=' + type + '&chunk=' + chunk + '&chunk_size=100');
+      const r = j && j.response;
+      if (!r || r.result !== 'Success') throw new Error((r && r.message) || 'MediaFire rechazó la solicitud (¿carpeta privada?)');
+      const fc = r.folder_content || {};
+      (fc[type] || []).forEach(x => out.push(x));
+      if (fc.more_chunks !== 'yes') break;
+    }
+    return out;
+  }
+  async function loadMediaFire(key, depth, state){
+    const [folders, files] = await Promise.all([mfContent(key, 'folders'), mfContent(key, 'files')]);
+    const items = [], subs = [];
+    for (const f of folders) {
+      const o = { name: f.name, isfolder: true, folderid: f.folderkey, children: [], modified: f.created };
+      items.push(o); subs.push(o);
+    }
+    for (const x of files) {
+      items.push({
+        name: x.filename, isfolder: false, fileid: x.quickkey, size: parseInt(x.size, 10) || 0, modified: x.created,
+        isVideo: isVidName(x.filename), isImage: isImgName(x.filename),
+        url: (x.links && x.links.normal_download) || ('https://www.mediafire.com/file/' + x.quickkey)
+      });
+    }
+    if (depth < 3) {
+      await Promise.all(subs.map(async f => {
+        if (state.n++ >= 30) return;
+        try { f.children = await loadMediaFire(f.folderid, depth + 1, state); } catch (e) { f.children = []; }
+      }));
+    }
+    return items;
+  }
+  async function mfDirectLink(pageUrl){
+    for (const u of proxyList(pageUrl).slice(0, 4)) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (!r.ok) continue;
+        const m = (await r.text()).match(/href="(https?:\/\/download[^"]+mediafire\.com\/[^"]+)"/i);
+        if (m) return m[1].replace(/&amp;/g, '&');
+      } catch (e) {}
+    }
+    return '';
+  }
+
+  /* ---- Google Drive: solo enlace de carpeta pública (sin API, sin login, sin JSON) ---- */
+  let goodProxy = '';
+  function proxyList(target){
+    const enc = encodeURIComponent(target);
+    const list = [];
+    const custom = (CFG.drive.proxy || '').trim();
+    if (custom) list.push(custom.indexOf('{url}') >= 0 ? custom.replace('{url}', enc) : custom + enc);
+    list.push('https://api.allorigins.win/raw?url=' + enc, 'https://corsproxy.io/?url=' + enc, 'https://api.codetabs.com/v1/proxy?quest=' + enc);
+    if (goodProxy) {
+      const i = list.findIndex(x => x.indexOf(goodProxy) === 0);
+      if (i > 0) list.unshift(list.splice(i, 1)[0]);
+    }
+    return list;
+  }
+  async function fetchDriveHtml(target){
+    let last;
+    for (const u of proxyList(target)) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const t = await r.text();
+        if (/accounts\.google\.com\/(ServiceLogin|v3\/signin)/i.test(t)) throw new Error('La carpeta no es pública. En Drive: Compartir → Acceso general → “Cualquier persona con el enlace”.');
+        if (!/flip-|folderview/i.test(t)) throw new Error('Respuesta inesperada del proxy');
+        goodProxy = u.split('?')[0];
+        return t;
+      } catch (e) { last = e; if (/pública/.test(e.message)) throw e; }
+    }
+    throw new Error('No se pudo leer la carpeta de Drive (' + ((last && last.message) || 'sin respuesta') + ')');
+  }
+  function parseDriveHtml(html){
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const out = [];
+    doc.querySelectorAll('.flip-entry').forEach(n => {
+      const id = (n.id || '').replace(/^entry-/, '');
+      if (!id) return;
+      const t = n.querySelector('.flip-entry-title');
+      const a = n.querySelector('a[href]');
+      const m = n.querySelector('.flip-entry-last-modified');
+      out.push({
+        id,
+        name: t ? t.textContent.trim() : 'Archivo',
+        isfolder: !!(a && /\/folders\//.test(a.getAttribute('href') || '')),
+        modified: m ? m.textContent.trim() : ''
+      });
+    });
+    return out;
+  }
+  async function loadDriveFolder(id, depth, state){
+    const entries = parseDriveHtml(await fetchDriveHtml('https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(id)));
+    const items = [], subs = [];
+    for (const e of entries) {
+      if (e.isfolder) {
+        const f = { name: e.name, isfolder: true, folderid: e.id, children: [], modified: e.modified };
+        items.push(f); subs.push(f);
+      } else {
+        items.push({
+          name: e.name, isfolder: false, fileid: e.id, modified: e.modified,
+          isVideo: isVidName(e.name), isImage: isImgName(e.name),
+          thumbUrl: 'https://drive.google.com/thumbnail?id=' + e.id + '&sz=w600',
+          url: 'https://drive.google.com/file/d/' + e.id + '/view'
+        });
+      }
+    }
+    if (depth < 3) {
+      await Promise.all(subs.map(async f => {
+        if (state.n++ >= 30) return;
+        try { f.children = await loadDriveFolder(f.folderid, depth + 1, state); } catch (e) { f.children = []; }
+      }));
+    }
+    return items;
+  }
+
+  function updateTopLinks(){
+    $('#brandTopTitle').textContent = CFG.brand.title || 'Univerzoom 360';
+    document.title = CFG.brand.title || 'Univerzoom 360';
+  }
+
+  function renderHero(mini){
+    const h1 = el('h1', { class: 'shim' }, CFG.brand.title || 'Univerzoom 360');
+    const sub = mini ? null : el('p', { class: 'sub' }, CFG.brand.message || 'Archivos actualizados según el origen configurado.');
+    const core = CFG.brand.logo ? el('img', { src: CFG.brand.logo, alt: '' }) : el('span', { class: 'shim' }, '360°');
+    return el('section', { class: 'hero' + (mini ? ' mini' : '') }, ringEl(mini ? 84 : 150, core), h1, sub);
+  }
+
+  function renderEmbedView(){
+    const url = currentOriginUrl();
+    const wrap = el('div', { class: 'embedWrap' });
+    const bar = el('div', { class: 'embedBar' },
+      el('span', {}, 'Vista del sitio original (incrustada) con tu tema Univerzoom arriba.'),
+      el('a', { class: 'btn sec sm', href: url || '#', target: '_blank', rel: 'noopener noreferrer' }, 'Abrir en nueva pestaña ↗')
+    );
+    wrap.append(bar);
+    if (!url) {
+      wrap.append(el('div', { class: 'embedNote' }, 'No hay URL de origen configurada. Ve a Admin y configura el enlace público (pCloud) o la URL de Drive.'));
+    } else {
+      const iframe = el('iframe', {
+        class: 'embedFrame',
+        src: url,
+        title: 'Vista del origen',
+        referrerpolicy: 'no-referrer-when-downgrade',
+        sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox'
+      });
+      const frameWrap = el('div', { class: 'embedFrameWrap' }, iframe);
+      wrap.append(frameWrap);
+      wrap.append(el('div', { class: 'embedNote' },
+        'Si la página no se muestra dentro del cuadro, el sitio original bloquea ser incrustado (X-Frame-Options). En ese caso usa “Abrir en nueva pestaña”.'
+      ));
+    }
+    return el('div', {}, renderHero(false), wrap);
+  }
+
+  let rootItems = [];
+  let lastData = '';
+  let path = [];
+
+  function renderEmbedView(){
+    const wrap = el('div', { class: 'embedWrap' },
+      el('div', { class: 'embedFrameWrap', style: 'border-radius:16px' },
+        el('iframe', { class: 'embedFrame', src: currentEmbedUrl(), title: 'Galería', sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads' })
+      )
+    );
+    return el('div', {}, renderHero(true), wrap);
+  }
+
+  function renderCrumbs(){
+    const nav = document.getElementById('crumbs');
+    if (!nav) return;
+    nav.replaceChildren();
+    if (!path.length) return;
+    nav.append(el('a', { onClick: () => goTo(0) }, '🏠 Inicio'));
+    path.forEach((f, i) => nav.append(' › ', i === path.length - 1 ? el('strong', {}, f.name) : el('a', { onClick: () => goTo(i + 1) }, f.name)));
+  }
+  function currentFolder(){
+    let list = rootItems;
+    const kept = [];
+    for (const f of path) {
+      const hit = list.find(x => x.isfolder && x.folderid === f.folderid);
+      if (!hit) break;
+      kept.push(hit);
+      list = hit.children;
+    }
+    path = kept;
+    return list;
+  }
+  function goTo(depth){
+    path = path.slice(0, depth);
+    itemsAll = currentFolder();
+    renderCrumbs();
+    applyFilterAndRenderGrid();
+  }
+  function openFolder(it){
+    path.push(it);
+    goTo(path.length);
+  }
+
+  function renderShell(){
+    const crumbs = el('nav', { class: 'crumbs', id: 'crumbs' });
+    const q = el('input', { type: 'search', class: 'search', placeholder: '🔍 Buscar video o foto…', autocomplete: 'off', 'aria-label': 'Buscar' });
+    q.value = queryText;
+    q.addEventListener('input', () => { queryText = q.value || ''; applyFilterAndRenderGrid(); });
+    const seg = el('div', { class: 'seg' });
+    const btnNew = el('button', { class: 'btn sec' + (sortMode === 'new' ? ' on' : ''), type: 'button', onClick: () => { sortMode = 'new'; btnNew.classList.add('on'); btnName.classList.remove('on'); applyFilterAndRenderGrid(); } }, '🆕 Recientes');
+    const btnName = el('button', { class: 'btn sec' + (sortMode === 'name' ? ' on' : ''), type: 'button', onClick: () => { sortMode = 'name'; btnName.classList.add('on'); btnNew.classList.remove('on'); applyFilterAndRenderGrid(); } }, '🔤 Nombre');
+    const refreshBtn = el('button', { class: 'btn sec', id: 'refreshBtn', type: 'button', onClick: () => loadContents(true) }, '↻ Actualizar');
+    seg.append(btnNew, btnName, refreshBtn);
+    const tools = el('div', { class: 'tools' }, q, seg);
+    const countEl = el('div', { class: 'count', id: 'cnt' }, 'Cargando contenido…');
+    const statusEl = el('div', { class: 'count', id: 'status', style: 'margin-top:-6px' }, '');
+    const gridEl = el('div', { class: 'grid', id: 'gal' });
+    app.replaceChildren(renderHero(true), tools, crumbs, countEl, statusEl, gridEl);
+    renderCrumbs();
+  }
+
+  function applyFilterAndRenderGrid(){
+    const t = (queryText || '').toLowerCase().trim();
+    let list = itemsAll.slice();
+    if (t) list = list.filter(it => String(it.name || '').toLowerCase().includes(t));
+    list.sort((a,b) => {
+      const af = !!a.isfolder, bf = !!b.isfolder;
+      if (af !== bf) return af ? -1 : 1;
+      if (sortMode === 'new') {
+        const ad = new Date(a.modified || a.created || 0).getTime();
+        const bd = new Date(b.modified || b.created || 0).getTime();
+        return (bd || 0) - (ad || 0);
+      }
+      return String(a.name || '').localeCompare(String(b.name || ''), 'es', { sensitivity: 'base' });
+    });
+    const gal = document.getElementById('gal');
+    const cnt = document.getElementById('cnt');
+    if (!gal || !cnt) return;
+    const total = list.length;
+    cnt.textContent = total === 1 ? '1 elemento' : (total + ' elementos') + (t ? ' (filtrados)' : '');
+    if (total === 0){
+      gal.replaceChildren(el('p', { class: 'empty', style: 'grid-column:1/-1' },
+        t ? '😕 No encontramos coincidencias. Prueba con otro nombre.' : 'No hay archivos para mostrar.'
+      ));
+      return;
+    }
+    const nodes = list.map((it, idx) => cardItem(it, idx));
+    gal.replaceChildren(...nodes);
+  }
+
+  function cardItem(it, idx){
+    const isFolder = !!it.isfolder;
+    const name = it.name || '(sin nombre)';
+    const metaText = isFolder ? 'Carpeta' : (it.sizeText || sz(it.size) || '—') + (it.modified || it.created ? (' · ' + when(it.modified || it.created)) : '');
+    const card = el('article', { class: 'card filecard pop', style: '--i:' + Math.min(idx, 14) });
+    const thumb = el('div', { class: 'th' });
+    const thumbUrl = it.thumbUrl || '';
+    const isVid = it.isVideo || isVidName(name);
+    const isImg = it.isImage || isImgName(name);
+
+    if (isFolder) {
+      thumb.style.background = 'linear-gradient(160deg,#2a1450,#14082a)';
+      thumb.classList.add('ok');
+      thumb.append(el('span', { style: 'font-size:42px;opacity:.9' }, '📁'));
+    } else if (thumbUrl) {
+      const img = el('img', { alt: name, loading: 'lazy' });
+      img.onload = () => thumb.classList.add('has-thumb');
+      img.onerror = () => { thumb.classList.add('ok'); thumb.innerHTML=''; thumb.append(el('span',{style:'font-size:42px;opacity:.9'}, isVid?'🎬':'🖼️'), isVid?el('span',{class:'play'},'▶'):null); };
+      img.src = thumbUrl;
+      thumb.append(img);
+      if (isVid) thumb.append(el('span', { class: 'play' }, '▶'));
+    } else if (isImg && CFG.provider === 'pcloud' && it.fileid) {
+      const img = el('img', { alt: name, loading: 'lazy' });
+      img.onload = () => thumb.classList.add('has-thumb');
+      img.onerror = () => { thumb.classList.add('ok'); };
+      img.src = pubThumbUrl(it.fileid);
+      thumb.append(img);
+    } else if (isVid && CFG.provider === 'pcloud' && it.thumb === true && it.fileid) {
+      const img = el('img', { alt: name, loading: 'lazy' });
+      img.onload = () => thumb.classList.add('has-thumb');
+      img.onerror = () => { thumb.classList.add('ok'); thumb.innerHTML=''; thumb.append(el('span',{style:'font-size:42px;opacity:.9'},'🎬'),el('span',{class:'play'},'▶')); };
+      img.src = pubThumbUrl(it.fileid);
+      thumb.append(img, el('span', { class: 'play' }, '▶'));
+    } else {
+      thumb.classList.add('ok');
+      thumb.append(el('span', { style: 'font-size:42px;opacity:.9' }, iconFor(name, false)));
+      if (isVid) thumb.append(el('span', { class: 'play' }, '▶'));
+    }
+
+    const info = el('div', { class: 'info' },
+      el('div', { class: 'fname', title: name }, name),
+      el('div', { class: 'fmeta' }, metaText || 'Archivo')
+    );
+    const acts = el('div', { class: 'acts' });
+    const action = el('button', { class: 'btn mini', type: 'button' }, isFolder ? '📂 Abrir carpeta' : (isVid ? '▶ Ver video' : (isImg ? '👁 Ver foto' : '⬇ Descargar')));
+    acts.append(action);
+    card.append(thumb, info, acts);
+    const activate = () => isFolder ? openFolder(it) : openLB(it);
+    action.addEventListener('click', (e) => { e.stopPropagation(); activate(); });
+    card.addEventListener('click', activate);
+    return card;
+  }
+
+  async function fileUrls(it){
+    if (CFG.provider === 'onedrive') {
+      const c = OD_API + odToken(CFG.onedrive.folderUrl) + '/root:/' + odPath(it.path) + ':/content';
+      return { play: c, download: c };
+    }
+    if (CFG.provider === 'mediafire') {
+      const direct = await mfDirectLink(it.url);
+      if (direct) return { play: direct, download: direct };
+      return { nopreview: true, download: it.url };
+    }
+    if (CFG.provider === 'drive') {
+      const gid = it.fileid;
+      const dl = 'https://drive.google.com/uc?export=download&id=' + gid;
+      if (it.isImage || isImgName(it.name)) return { play: 'https://drive.google.com/thumbnail?id=' + gid + '&sz=w2000', download: dl };
+      return { frame: 'https://drive.google.com/file/d/' + gid + '/preview', play: it.url, download: dl };
+    }
+    const res = await fetch('https://api.pcloud.com/getpublinkdownload?code=' + encodeURIComponent(CFG.pcloud.code) + '&fileid=' + encodeURIComponent(it.fileid) + '&forcedownload=0', { cache: 'no-store' });
+    const data = await res.json();
+    if (data.result !== 0) throw new Error(data.error || 'No disponible');
+    const url = 'https://' + data.hosts[0] + data.path;
+    return { play: url, download: url };
+  }
+
+  let lbToken = 0;
+  async function openLB(it){
+    const token = ++lbToken;
+    const name = it.name || 'Archivo';
+    const stage = $('#lbstage');
+    const dl = $('#lbdl');
+    $('#lbname').textContent = name;
+    $('#lbad').textContent = CFG.brand.ad || '';
+    dl.hidden = true;
+    stage.replaceChildren(el('p', { class: 'empty' }, 'Cargando…'));
+    $('#lb').hidden = false;
+    document.body.classList.add('noscroll');
+    try {
+      const u = await fileUrls(it);
+      if (token !== lbToken) return;
+      const media = 'width:100%;height:100%;object-fit:contain;border:0';
+      let view;
+      if (u.nopreview) view = el('p', { class: 'empty' }, 'Vista previa no disponible para este archivo. Usa el botón Descargar.');
+      else if (u.frame) view = el('iframe', { src: u.frame, style: media, allow: 'autoplay; fullscreen', title: name });
+      else if (it.isVideo || isVidName(name)) {
+        view = el('video', { src: u.play, style: media, controls: '', autoplay: '', playsinline: '' });
+        view.addEventListener('error', () => { if (token === lbToken) stage.replaceChildren(el('p', { class: 'empty' }, 'Este video no se puede reproducir aquí. Usa el botón Descargar.')); });
+      }
+      else if (it.isImage || isImgName(name)) view = el('img', { src: u.play, alt: name, style: media });
+      else view = el('p', { class: 'empty' }, 'Vista previa no disponible. Usa el botón Descargar.');
+      stage.replaceChildren(view);
+      dl.href = u.download;
+      dl.hidden = false;
+    } catch (e) {
+      console.error(e);
+      if (token !== lbToken) return;
+      stage.replaceChildren(el('p', { class: 'empty' }, 'No se pudo abrir el archivo. Intenta de nuevo en un momento.'));
+      dl.href = it.url || currentOriginUrl() || '#';
+      dl.hidden = false;
+    }
+  }
+  function closeLB(){ lbToken++; $('#lb').hidden = true; document.body.classList.remove('noscroll'); $('#lbstage').replaceChildren(); }
+  $('#lbx').addEventListener('click', closeLB);
+  $('#lbdl').addEventListener('click', () => burst(40));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#lb').hidden) closeLB(); });
+
+  async function loadContents(showBurst){
+    const statusEl = document.getElementById('status');
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn) refreshBtn.disabled = true;
+    if (statusEl) { statusEl.textContent = 'Actualizando…'; statusEl.style.color = 'var(--mut)'; }
+    try {
+      let same = false;
+      if (CFG.provider === 'pcloud') {
+        const apiUrl = 'https://api.pcloud.com/showpublink?code=' + encodeURIComponent(CFG.pcloud.code);
+        const res = await fetch(apiUrl, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.result !== 0) throw new Error(data.error || ('Código pCloud: ' + data.result));
+        const meta = data.metadata || {};
+        const map = c => ({
+          name: c.name,
+          isfolder: !!c.isfolder,
+          folderid: c.folderid,
+          children: c.isfolder ? (c.contents || []).map(map) : [],
+          size: c.size,
+          modified: c.modified || c.created,
+          created: c.created,
+          thumb: c.thumb,
+          fileid: c.fileid,
+          isVideo: isVidName(c.name),
+          isImage: isImgName(c.name),
+          url: ''
+        });
+        rootItems = meta.isfolder === false ? [map(meta)] : (meta.contents || []).map(map);
+        itemsAll = currentFolder();
+        const sig = JSON.stringify(rootItems);
+        same = sig === lastData && !!document.querySelector('#gal .card');
+        lastData = sig;
+        renderCrumbs();
+      } else if (CFG.provider === 'drive') {
+        const gid = driveFolderId(CFG.drive.folderUrl);
+        if (!gid) throw new Error('Pega el enlace de la carpeta pública de Drive en Admin.');
+        rootItems = await loadDriveFolder(gid, 0, { n: 0 });
+        itemsAll = currentFolder();
+        const sig = JSON.stringify(rootItems);
+        same = sig === lastData && !!document.querySelector('#gal .card');
+        lastData = sig;
+        renderCrumbs();
+      } else if (CFG.provider === 'onedrive') {
+        if (!(CFG.onedrive.folderUrl || '').trim()) throw new Error('Pega el enlace de la carpeta pública de OneDrive en Admin.');
+        try { same = applyTree(await loadOneDrive('', 0, { n: 0 })); }
+        catch (e) { throw new Error('OneDrive: ' + e.message + '. Solo funciona con OneDrive personal y enlace público.'); }
+      } else if (CFG.provider === 'mediafire') {
+        const k = mfFolderKey(CFG.mediafire.folderUrl);
+        if (!k) throw new Error('Pega el enlace de la carpeta pública de MediaFire en Admin.');
+        same = applyTree(await loadMediaFire(k, 0, { n: 0 }));
+      } else {
+        itemsAll = [];
+      }
+      if (!same) applyFilterAndRenderGrid();
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (statusEl) { statusEl.textContent = 'Actualizado ' + timeStr + '.'; statusEl.style.color = 'rgba(244,241,255,.65)'; }
+      if (showBurst) burst(90);
+    } catch (err) {
+      console.error(err);
+      const cnt = document.getElementById('cnt');
+      if (cnt) cnt.textContent = 'No disponible';
+      const gal = document.getElementById('gal');
+      if (gal) gal.replaceChildren(el('div', { class: 'empty', style: 'grid-column:1/-1' },
+        el('p', {}, 'No pudimos cargar la galería: ' + (err.message || String(err))),
+        currentOriginUrl() ? el('a', { class: 'btn', href: currentOriginUrl(), target: '_blank', rel: 'noopener noreferrer' }, 'Abrir galería alterna ↗') : null));
+      if (statusEl) { statusEl.textContent = 'Error al cargar.'; statusEl.style.color = '#ff7b95'; }
+    } finally {
+      if (refreshBtn) refreshBtn.disabled = false;
+    }
+  }
+
+  function renderFoot(){
+    const f = document.getElementById('foot');
+    f.replaceChildren();
+    if (CFG.brand.logo) f.append(el('img', { class: 'flogo', src: CFG.brand.logo, alt: '' }));
+    if (CFG.brand.business) f.append(el('b', { style: 'color:var(--tx)' }, CFG.brand.business));
+    if (CFG.brand.ad) f.append(el('p', { class: 'ad' }, CFG.brand.ad));
+    const chips = [];
+    const addChip = (label, href) => { if (href) chips.push(el('a', { class: 'chip', href, target: '_blank', rel: 'noopener noreferrer' }, label)); };
+    if (CFG.brand.phone) addChip('📞 Llamar', 'tel:' + CFG.brand.phone.replace(/[^\d+]/g,''));
+    if (CFG.brand.whatsapp) addChip('💬 WhatsApp', 'https://wa.me/' + String(CFG.brand.whatsapp).replace(/[^\d]/g,''));
+    if (CFG.brand.instagram) addChip('📸 Instagram', CFG.brand.instagram.startsWith('http') ? CFG.brand.instagram : 'https://instagram.com/' + CFG.brand.instagram.replace(/^@/,''));
+    if (CFG.brand.facebook) addChip('👍 Facebook', CFG.brand.facebook.startsWith('http') ? CFG.brand.facebook : 'https://facebook.com/' + CFG.brand.facebook.replace(/^@/,''));
+    if (CFG.brand.website) addChip('🌐 Sitio', CFG.brand.website.startsWith('http') ? CFG.brand.website : 'https://' + CFG.brand.website);
+    if (chips.length) f.append(el('div', { class: 'chips sm' }, ...chips));
+    f.append(el('button', { class: 'link', type: 'button', onClick: showWelcome }, '✨ Ver bienvenida'));
+    f.append(el('small', { class: 'copy' }, 'Univerzoom 360°'));
+  }
+
+  function showWelcome(){
+    if (!CFG.brand.enabled) { alert('La ventana de bienvenida está desactivada en Admin.'); return; }
+    const old = document.getElementById('welModal'); if (old) old.remove();
+    const core = CFG.brand.logo ? el('img', { src: CFG.brand.logo, alt: '' }) : el('span', { class: 'shim' }, '360°');
+    const chips = [];
+    const addChip = (label, href) => { if (href) chips.push(el('a', { class: 'chip', href, target: '_blank', rel: 'noopener noreferrer' }, label)); };
+    if (CFG.brand.phone) addChip('📞 Llamar', 'tel:' + CFG.brand.phone.replace(/[^\d+]/g,''));
+    if (CFG.brand.whatsapp) addChip('💬 WhatsApp', 'https://wa.me/' + String(CFG.brand.whatsapp).replace(/[^\d]/g,''));
+    if (CFG.brand.instagram) addChip('📸 Instagram', CFG.brand.instagram.startsWith('http') ? CFG.brand.instagram : 'https://instagram.com/' + CFG.brand.instagram.replace(/^@/,''));
+    if (CFG.brand.facebook) addChip('👍 Facebook', CFG.brand.facebook.startsWith('http') ? CFG.brand.facebook : 'https://facebook.com/' + CFG.brand.facebook.replace(/^@/,''));
+    if (CFG.brand.website) addChip('🌐 Sitio web', CFG.brand.website.startsWith('http') ? CFG.brand.website : 'https://' + CFG.brand.website);
+    let autoTimer = null;
+    const close = () => {
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      const m = document.getElementById('welModal');
+      if (m) m.remove();
+      document.body.classList.remove('noscroll');
+      burst(170);
+    };
+    const ov = el('div', { class: 'ov', id: 'welModal', onClick: (e)=>{ if(e.target.id==='welModal') close(); } },
+      el('div', { class: 'modal' },
+        el('button', { class: 'icon', type: 'button', style: 'position:absolute;top:10px;right:10px', 'aria-label':'Cerrar', onClick: close }, '✕'),
+        el('span', { class: 'fl f1' }, '🎉'), el('span', { class: 'fl f2' }, '✨'), el('span', { class: 'fl f3' }, '🎶'), el('span', { class: 'fl f4' }, '🪩'),
+        el('div', { class: 'pp', style: '--k:0;margin-top:6px' }, ringEl(128, core)),
+        el('h2', { class: 'pp shim', style: '--k:1' }, CFG.brand.title || '¡Bienvenido!'),
+        CFG.brand.message ? el('p', { class: 'pp msg', style: '--k:2' }, CFG.brand.message) : null,
+        CFG.brand.business ? el('p', { class: 'pp biz', style: '--k:3' }, CFG.brand.business) : null,
+        chips.length ? el('div', { class: 'pp chips', style: '--k:4' }, ...chips) : null,
+        el('button', { class: 'pp btn big go', style: '--k:5', type: 'button', onClick: close }, '🎬 Ver galería'),
+        el('p', { class: 'pp', style: '--k:6;font-size:12px;color:var(--mut);margin:0' }, 'Se cierra automáticamente en 10 segundos…')
+      )
+    );
+    document.body.append(ov);
+    document.body.classList.add('noscroll');
+    setTimeout(()=>burst(150), 350);
+    autoTimer = setTimeout(close, 10000);
+  }
+
+  function showLogin(){
+    const old = document.getElementById('loginModal'); if (old) old.remove();
+    const u = el('input', { type: 'text', placeholder: 'Usuario', id: 'admUser', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false' });
+    const p = el('input', { type: 'password', placeholder: 'Contraseña', id: 'admPass', autocomplete: 'current-password' });
+    const err = el('div', { class: 'err', id: 'admErr' }, '');
+    const close = () => {
+      const m = document.getElementById('loginModal');
+      if (m) m.remove();
+      document.body.classList.remove('noscroll');
+    };
+    const submit = () => {
+      const vu = (u.value || '').trim();
+      const vp = p.value || '';
+      if (vu.toLowerCase() === ADMIN_USER.toLowerCase() && vp.trim() === ADMIN_PASS) {
+        adminOk = true;
+        close();
+        showAdminPanel();
+      } else { err.textContent = 'Usuario o contraseña incorrectos.'; }
+    };
+    p.addEventListener('keydown', (e)=>{ if(e.key==='Enter') submit(); });
+    u.addEventListener('keydown', (e)=>{ if(e.key==='Enter') p.focus(); });
+    const ov = el('div', { class: 'ov', id: 'loginModal', onClick: (e)=>{ if(e.target.id==='loginModal') close(); } },
+      el('div', { class: 'modal sm' },
+        el('button', { class: 'icon', type: 'button', style: 'position:absolute;top:10px;right:10px', 'aria-label':'Cerrar', onClick: close }, '✕'),
+        el('h3', {}, '🔐 Acceso administrador'),
+        u, p,
+        el('button', { class: 'btn', type: 'button', onClick: submit }, 'Entrar'),
+        el('button', { class: 'btn sec', type: 'button', onClick: close }, 'Cancelar'),
+        err
+      )
+    );
+    document.body.append(ov);
+    document.body.classList.add('noscroll');
+    setTimeout(()=>u.focus(), 50);
+  }
+
+  function showAdminPanel(){
+    const old = document.getElementById('adminPanel'); if (old) old.remove();
+    const providerSel = el('select', { id: 'ap_provider' },
+      el('option', { value: 'pcloud' }, 'pCloud (enlace público)'),
+      el('option', { value: 'drive' }, 'Google Drive (enlace de carpeta pública)'),
+      el('option', { value: 'onedrive' }, 'OneDrive personal (enlace público)'),
+      el('option', { value: 'mediafire' }, 'MediaFire (enlace de carpeta pública)')
+    );
+    providerSel.value = CFG.provider || 'pcloud';
+
+    const codeIn = el('input', { type: 'text', id: 'ap_code', value: CFG.pcloud.code || '' });
+    const publicUrlIn = el('input', { type: 'text', id: 'ap_publicUrl', value: CFG.pcloud.publicUrl || '' });
+    const driveUrlIn = el('input', { type: 'text', id: 'ap_driveUrl', value: CFG.drive.folderUrl || '', placeholder: 'https://drive.google.com/drive/folders/...' });
+    const driveProxyIn = el('input', { type: 'text', id: 'ap_driveProxy', value: CFG.drive.proxy || '', placeholder: 'https://mi-proxy.workers.dev/?url={url}' });
+    const odUrlIn = el('input', { type: 'text', id: 'ap_odUrl', value: CFG.onedrive.folderUrl || '', placeholder: 'https://1drv.ms/f/s!...' });
+    const mfUrlIn = el('input', { type: 'text', id: 'ap_mfUrl', value: CFG.mediafire.folderUrl || '', placeholder: 'https://www.mediafire.com/folder/...' });
+
+    const enabledIn = el('input', { type: 'checkbox', id: 'ap_enabled' }); enabledIn.checked = !!CFG.brand.enabled;
+    const showOnLoadIn = el('input', { type: 'checkbox', id: 'ap_showOnLoad' }); showOnLoadIn.checked = !!CFG.brand.showOnLoad;
+    const embedIn = el('input', { type: 'checkbox', id: 'ap_embed' }); embedIn.checked = !!CFG.brand.embedOriginal;
+    const titleIn = el('input', { type: 'text', id: 'ap_title', value: CFG.brand.title || '' });
+    const msgIn = el('textarea', { id: 'ap_message' }, CFG.brand.message || '');
+    const bizIn = el('input', { type: 'text', id: 'ap_business', value: CFG.brand.business || '' });
+    const adIn = el('input', { type: 'text', id: 'ap_ad', value: CFG.brand.ad || '' });
+    const logoIn = el('input', { type: 'text', id: 'ap_logo', value: CFG.brand.logo || '', placeholder: 'https://... o data:image/...' });
+    const phoneIn = el('input', { type: 'text', id: 'ap_phone', value: CFG.brand.phone || '' });
+    const waIn = el('input', { type: 'text', id: 'ap_whatsapp', value: CFG.brand.whatsapp || '' });
+    const igIn = el('input', { type: 'text', id: 'ap_instagram', value: CFG.brand.instagram || '' });
+    const fbIn = el('input', { type: 'text', id: 'ap_facebook', value: CFG.brand.facebook || '' });
+    const webIn = el('input', { type: 'text', id: 'ap_website', value: CFG.brand.website || '' });
+
+    const pcloudBox = el('div', { id: 'boxPcloud' },
+      el('label', {}, 'Código del enlace público (pCloud)'),
+      codeIn,
+      el('label', {}, 'URL pública completa (opcional)'),
+      publicUrlIn
+    );
+    const driveBox = el('div', { id: 'boxDrive', hidden: true },
+      el('label', {}, 'Enlace de la carpeta pública de Google Drive'),
+      driveUrlIn,
+      el('div', { class: 'hint' }, 'La carpeta debe estar compartida como “Cualquier persona con el enlace”.')
+    );
+    const odBox = el('div', { id: 'boxOd', hidden: true },
+      el('label', {}, 'Enlace público de la carpeta de OneDrive'),
+      odUrlIn,
+      el('div', { class: 'hint' }, 'Solo OneDrive personal (1drv.ms u onedrive.live.com). OneDrive de empresa/SharePoint no funciona sin inicio de sesión.')
+    );
+    const mfBox = el('div', { id: 'boxMf', hidden: true },
+      el('label', {}, 'Enlace público de la carpeta de MediaFire'),
+      mfUrlIn,
+      el('div', { class: 'hint' }, 'MediaFire no ofrece miniaturas; la vista previa/descarga es “lo que se pueda”.')
+    );
+    const proxyBox = el('div', { id: 'boxProxy', hidden: true },
+      el('label', {}, 'Proxy propio (opcional, usa {url} donde va la dirección)'),
+      driveProxyIn
+    );
+
+    function toggleBoxes(){
+      const v = providerSel.value;
+      pcloudBox.hidden = v !== 'pcloud';
+      driveBox.hidden = v !== 'drive';
+      odBox.hidden = v !== 'onedrive';
+      mfBox.hidden = v !== 'mediafire';
+      proxyBox.hidden = !(v === 'drive' || v === 'mediafire' || v === 'onedrive');
+    }
+    providerSel.addEventListener('change', toggleBoxes);
+    toggleBoxes();
+
+    const close = ()=>{
+      const m = document.getElementById('adminPanel');
+      if (m) m.remove();
+      document.body.classList.remove('noscroll');
+    };
+
+    const applyForm = () => {
+      CFG.provider = providerSel.value;
+      if (CFG.provider === 'pcloud') {
+        CFG.pcloud.code = (codeIn.value || '').trim();
+        CFG.pcloud.publicUrl = (publicUrlIn.value || '').trim() || ('https://u.pcloud.link/publink/show?code=' + encodeURIComponent(CFG.pcloud.code));
+      } else {
+        CFG.drive.folderUrl = (driveUrlIn.value || '').trim();
+        CFG.onedrive.folderUrl = (odUrlIn.value || '').trim();
+        CFG.mediafire.folderUrl = (mfUrlIn.value || '').trim();
+        CFG.drive.proxy = (driveProxyIn.value || '').trim();
+      }
+      CFG.brand.enabled = !!enabledIn.checked;
+      CFG.brand.showOnLoad = !!showOnLoadIn.checked;
+      CFG.brand.embedOriginal = !!embedIn.checked;
+      CFG.brand.title = (titleIn.value || '').trim();
+      CFG.brand.message = (msgIn.value || '').trim();
+      CFG.brand.business = (bizIn.value || '').trim();
+      CFG.brand.ad = (adIn.value || '').trim();
+      CFG.brand.logo = (logoIn.value || '').trim();
+      CFG.brand.phone = (phoneIn.value || '').trim();
+      CFG.brand.whatsapp = (waIn.value || '').trim();
+      CFG.brand.instagram = (igIn.value || '').trim();
+      CFG.brand.facebook = (fbIn.value || '').trim();
+      CFG.brand.website = (webIn.value || '').trim();
+      return saveConfig(CFG);
+    };
+    const downloadCfg = () => {
+      applyForm();
+      const blob = new Blob([JSON.stringify(CFG, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'config.json';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      alert('Listo. Sube este config.json a tu repositorio de GitHub (reemplaza el anterior) para que todo el público vea los cambios.');
+    };
+    const save = () => {
+      const stored = applyForm();
+      updateTopLinks();
+      renderFoot();
+      if (CFG.brand.embedOriginal) {
+        app.replaceChildren(renderEmbedView());
+      } else {
+        renderShell();
+        loadContents(true);
+      }
+      close();
+      alert(stored ? 'Guardado en este navegador. Para que lo vea todo el público, usa “Descargar config.json” y súbelo a GitHub.' : 'Cambios aplicados, pero este navegador no permite guardarlos.');
+    };
+    const preview = () => {
+      CFG.brand.title = (titleIn.value || '').trim() || CFG.brand.title;
+      CFG.brand.message = (msgIn.value || '').trim();
+      CFG.brand.business = (bizIn.value || '').trim();
+      CFG.brand.logo = (logoIn.value || '').trim();
+      showWelcome();
+    };
+
+    /* --- Publicar config.json en el repo para que lo vean todos --- */
+    const gh = loadGh();
+    const ghOwnerIn = el('input', { type: 'text', id: 'gh_owner', value: gh.owner || '', placeholder: 'blooderscrew1-alt' });
+    const ghRepoIn  = el('input', { type: 'text', id: 'gh_repo',  value: gh.repo  || '', placeholder: 'univerzoom-360-web' });
+    const ghBranchIn= el('input', { type: 'text', id: 'gh_branch',value: gh.branch|| 'main' });
+    const ghTokenIn = el('input', { type: 'password', id: 'gh_token', value: gh.token || '', placeholder: 'github_pat_…', autocomplete: 'off', spellcheck: 'false' });
+    const ghStatus  = el('div', { class: 'hint', id: 'gh_status' }, 'El token queda guardado solo en este navegador.');
+
+    const publish = async () => {
+      const owner  = (ghOwnerIn.value || '').trim();
+      const repo   = (ghRepoIn.value  || '').trim();
+      const branch = (ghBranchIn.value || '').trim() || 'main';
+      const token  = (ghTokenIn.value  || '').trim();
+      if (!owner || !repo) { ghStatus.textContent = '❌ Escribe el usuario y el repositorio.'; ghStatus.style.color = '#ff7b95'; return; }
+      if (!token) { ghStatus.textContent = '❌ Necesitas un token de GitHub con permiso de escritura.'; ghStatus.style.color = '#ff7b95'; return; }
+      saveGh({ owner, repo, branch, token, pages: gh.pages || '' });
+      ghStatus.textContent = '⏳ Publicando…'; ghStatus.style.color = 'var(--mut)';
+      applyForm();
+      CFG.updated = Date.now();
+      const path = '/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/contents/config.json';
+      try {
+        const cur = await githubApi(path + '?ref=' + encodeURIComponent(branch), token);
+        let sha = '';
+        if (cur.ok && cur.data && cur.data.sha) sha = cur.data.sha;
+        else if (cur.status !== 404) throw new Error('No se pudo leer config.json (HTTP ' + cur.status + (cur.data && cur.data.message ? ': ' + cur.data.message : '') + ')');
+        const body = { message: 'Actualizar config.json desde el panel de ajustes', content: utf8b64(JSON.stringify(CFG, null, 2)), branch };
+        if (sha) body.sha = sha;
+        const res = await githubApi(path, token, 'PUT', body);
+        if (!res.ok) throw new Error('HTTP ' + res.status + (res.data && res.data.message ? ': ' + res.data.message : ''));
+        updateTopLinks(); renderFoot();
+        ghStatus.textContent = '✅ Publicado. En 1–2 min lo verá todo el mundo en ' + gh.pages;
+        ghStatus.style.color = '#5dff9e';
+      } catch (e) {
+        ghStatus.textContent = '❌ ' + (e.message || String(e));
+        ghStatus.style.color = '#ff7b95';
+      }
+    };
+
+    const ov = el('div', { class: 'ov', id: 'adminPanel', onClick: (e)=>{ if(e.target.id==='adminPanel') close(); } },
+      el('div', { class: 'panel' },
+        el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:10px' },
+          el('h2', { style: 'margin:0' }, 'Panel administrador'),
+          el('button', { class: 'icon', type: 'button', 'aria-label':'Cerrar', onClick: close }, '✕')
+        ),
+        el('h3', {}, 'Servicio de alojamiento'),
+        el('label', {}, 'Proveedor'),
+        providerSel,
+        pcloudBox,
+        driveBox,
+        odBox,
+        mfBox,
+        proxyBox,
+        
+        el('h3', {}, 'Apariencia y modo'),
+        el('div', { style: 'display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:6px 0' },
+          el('label', { style: 'display:flex;gap:6px;align-items:center;margin:0' }, enabledIn, ' Activar bienvenida'),
+          el('label', { style: 'display:flex;gap:6px;align-items:center;margin:0' }, showOnLoadIn, ' Mostrar al cargar la página'),
+          el('label', { style: 'display:flex;gap:6px;align-items:center;margin:0' }, embedIn, ' Usar la página original incrustada (no se puede personalizar)')
+        ),
+        el('label', {}, 'Título'),
+        titleIn,
+        el('label', {}, 'Mensaje (bienvenida)'),
+        msgIn,
+        el('label', {}, 'Nombre del negocio'),
+        bizIn,
+        el('label', {}, 'Frase publicitaria (pie)'),
+        adIn,
+        el('label', {}, 'Logo (URL https://... o data:image/...)'),
+        logoIn,
+        el('div', { class: 'row' },
+          el('div', {}, el('label', {}, 'Teléfono'), phoneIn),
+          el('div', {}, el('label', {}, 'WhatsApp (solo números)'), waIn)
+        ),
+        el('div', { class: 'row' },
+          el('div', {}, el('label', {}, 'Instagram'), igIn),
+          el('div', {}, el('label', {}, 'Facebook'), fbIn)
+        ),
+        el('label', {}, 'Sitio web'),
+        webIn,
+
+        el('h3', {}, 'Publicar cambios para todo el público'),
+        el('div', { class: 'hint', style: 'margin:0 0 8px' },
+          'Crea un token en GitHub → Settings → Developer settings → Personal access tokens → Tokens (fine-grained): permiso “Contents: Read and write” sobre este repositorio. El token no se publica: solo vive en este navegador.'
+        ),
+        el('div', { class: 'row' },
+          el('div', {}, el('label', {}, 'Usuario de GitHub'), ghOwnerIn),
+          el('div', {}, el('label', {}, 'Repositorio'), ghRepoIn)
+        ),
+        el('label', {}, 'Rama'), ghBranchIn,
+        el('label', {}, 'Token de GitHub'), ghTokenIn,
+        ghStatus,
+        el('div', { class: 'actions' },
+          el('button', { class: 'btn sec', type: 'button', onClick: preview }, '👁 Vista previa bienvenida'),
+          el('button', { class: 'btn sec', type: 'button', onClick: downloadCfg }, '⬇ Descargar config.json'),
+          el('button', { class: 'btn sec', type: 'button', onClick: close }, 'Cancelar'),
+          el('button', { class: 'btn sec', type: 'button', onClick: publish }, '🚀 Publicar a GitHub'),
+          el('button', { class: 'btn', type: 'button', onClick: save }, '💾 Guardar')
+        )
+      )
+    );
+    document.body.append(ov);
+    document.body.classList.add('noscroll');
+  }
+
+  $('#btnAdmin').addEventListener('click', () => {
+    if (adminOk) showAdminPanel();
+    else showLogin();
+  });
+
+  function init(){
+    updateTopLinks();
+    renderFoot();
+    if (CFG.brand.embedOriginal) {
+      app.replaceChildren(renderEmbedView());
+    } else {
+      renderShell();
+      loadContents(false);
+    }
+    setInterval(() => { if (!CFG.brand.embedOriginal && !document.hidden && $('#lb').hidden) loadContents(false); }, REFRESH_MS);
+    setTimeout(() => {
+      if (CFG.brand.enabled && CFG.brand.showOnLoad) showWelcome();
+      else burst(120);
+    }, 400);
+  }
+  loadRemoteConfig().then(init, init);
+})();
+  </script>
+</body>
+</html>
