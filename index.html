@@ -1199,7 +1199,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
         loadContents(true);
       }
       close();
-      alert(stored ? 'Guardado en este navegador. Para que lo vea todo el público, usa “Descargar config.json” y súbelo a GitHub.' : 'Cambios aplicados, pero este navegador no permite guardarlos.');
+      alert(stored ? 'Guardado en este navegador. Para que lo vea todo el público, pulsa “Publicar a GitHub” en el panel (o descarga config.json y súbelo al repo).' : 'Cambios aplicados, pero este navegador no permite guardarlos.');
     };
     const preview = () => {
       CFG.brand.title = (titleIn.value || '').trim() || CFG.brand.title;
