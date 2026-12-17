@@ -18,7 +18,7 @@
     "enabled": true,
     "showOnLoad": true,
     "embedOriginal": false,
-    "title": "Univerzoom 360",
+    "title": "Videos disponibles solo por 12 horas",
     "message": "Toca \"Ver galería\" para ver y descargar tus videos.",
     "business": "Univerzoom 360",
     "ad": "Tus momentos en 360°.",
@@ -32,5 +32,5 @@
     "x": "",
     "website": ""
   },
-  "updated": 1797456028471
+  "updated": 1797487296624
 }
