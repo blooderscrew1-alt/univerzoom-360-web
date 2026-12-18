@@ -7,7 +7,7 @@
   "drive": {
     "folderUrl": "https://drive.google.com/drive/folders/1KKtofH6BhQV7dq3wWn8H8y5GMJlN-kO1?usp=sharing",
     "proxy": "",
-    "apiKey": ""
+    "apiKey": "AIzaSyBj70COXhkqXbJfG6MEY0IU5bnWlni_oSA"
   },
   "onedrive": {
     "folderUrl": "https://1drv.ms/f/c/e8f1616e28218ea7/IgAZZV6tSumPT7hZ6KZEIyfnAVTVPfdlKel8-2UIfxJpfKM"
@@ -33,5 +33,5 @@
     "x": "",
     "website": ""
   },
-  "updated": 1797575513295
+  "updated": 1797576134139
 }
