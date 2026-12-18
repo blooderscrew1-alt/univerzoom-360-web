@@ -166,6 +166,9 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
 .lite *,.lite *::before,.lite *::after{animation:none!important;transition:none!important}
 .noscroll .beam,.noscroll .top .ring *,.noscroll .top .ring::before,.noscroll main *,.noscroll main *::before{animation-play-state:paused!important}
   </style>
+<link rel="preconnect" href="https://www.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://drive.google.com" crossorigin>
+<link rel="preconnect" href="https://api.pcloud.com" crossorigin>
 </head>
 <body>
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -189,7 +192,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     <div class="lbbar"><span id="lbname"></span><button id="lbx" class="icon" aria-label="Cerrar">✕</button></div>
     <div id="lbstage" class="stage"></div>
     <div class="lbfoot">
-      <a id="lbdl" class="btn big go" href="#" target="_blank" rel="noopener noreferrer">⬇ Descargar</a>
+      <a id="lbdl" class="btn big go" href="#" rel="noopener noreferrer" download>⬇ Descargar</a>
     </div>
     <div id="lbad" class="lbad"></div>
   </div>
@@ -210,7 +213,8 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     },
     drive: {
       folderUrl: '',
-      proxy: ''
+      proxy: '',
+      apiKey: ''
     },
     onedrive: { folderUrl: '' },
     mediafire: { folderUrl: '' },
@@ -594,34 +598,57 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     return '';
   }
 
-  /* ---- Google Drive: solo enlace de carpeta pública (sin API, sin login, sin JSON) ---- */
+  /* ---- Google Drive: carpeta pública. Rápido: caché local + API opcional + proxies en carrera + subcarpetas en segundo plano ---- */
   let goodProxy = '';
+  let driveGid = '', hydrateRun = 0, driveRetry = 0, lastView = '';
+  const driveLoading = {};
+  const DC_PREFIX = 'uz360_dc1_';
   function proxyList(target){
     const enc = encodeURIComponent(target);
     const list = [];
     const custom = (CFG.drive.proxy || '').trim();
     if (custom) list.push(custom.indexOf('{url}') >= 0 ? custom.replace('{url}', enc) : custom + enc);
-    list.push('https://api.allorigins.win/raw?url=' + enc, 'https://corsproxy.io/?url=' + enc, 'https://api.codetabs.com/v1/proxy?quest=' + enc);
+    list.push('https://api.allorigins.win/raw?url=' + enc, 'https://corsproxy.io/?url=' + enc, 'https://api.codetabs.com/v1/proxy?quest=' + enc, 'https://thingproxy.freeboard.io/fetch/' + target);
     if (goodProxy) {
       const i = list.findIndex(x => x.indexOf(goodProxy) === 0);
       if (i > 0) list.unshift(list.splice(i, 1)[0]);
     }
     return list;
   }
-  async function fetchDriveHtml(target){
-    let last;
-    for (const u of proxyList(target)) {
-      try {
-        const r = await fetch(u, { cache: 'no-store' });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const t = await r.text();
-        if (/accounts\.google\.com\/(ServiceLogin|v3\/signin)/i.test(t)) throw new Error('La carpeta no es pública. En Drive: Compartir → Acceso general → “Cualquier persona con el enlace”.');
-        if (!/flip-|folderview/i.test(t)) throw new Error('Respuesta inesperada del proxy');
-        goodProxy = u.split('?')[0];
-        return t;
-      } catch (e) { last = e; if (/pública/.test(e.message)) throw e; }
-    }
-    throw new Error('No se pudo leer la carpeta de Drive (' + ((last && last.message) || 'sin respuesta') + ')');
+  /* Lanza el primer proxy y, si tarda más de 1.1 s o falla, arranca el siguiente sin cancelar el anterior. Gana el primero que responde bien. */
+  function raceProxies(target, validate){
+    const urls = proxyList(target);
+    return new Promise((resolve, reject) => {
+      let launched = 0, failed = 0, done = false, lastErr = null;
+      const ctls = [];
+      const stop = () => ctls.forEach(c => { try { c.abort(); } catch (e) {} });
+      function launch(){
+        if (done || launched >= urls.length) return;
+        const u = urls[launched++];
+        const c = new AbortController(); ctls.push(c);
+        const to = setTimeout(() => c.abort(), 10000);
+        const nxt = setTimeout(launch, 1100);
+        fetch(u, { signal: c.signal, cache: 'no-store' })
+          .then(async r => { if (!r.ok) throw new Error('HTTP ' + r.status); const t = await r.text(); validate(t); return t; })
+          .then(t => { if (done) return; done = true; goodProxy = u.split('?')[0]; stop(); resolve(t); })
+          .catch(e => {
+            if (done) return;
+            if (e && e.name === 'AbortError') e = new Error('tiempo agotado');
+            lastErr = e;
+            if (e.fatal) { done = true; stop(); reject(e); return; }
+            failed++; clearTimeout(nxt);
+            if (failed >= urls.length) { done = true; reject(lastErr); } else launch();
+          })
+          .finally(() => clearTimeout(to));
+      }
+      launch();
+    });
+  }
+  function fetchDriveHtml(target){
+    return raceProxies(target, t => {
+      if (/accounts\.google\.com\/(ServiceLogin|v3\/signin)/i.test(t)) { const e = new Error('La carpeta no es pública. En Drive: Compartir → Acceso general → “Cualquier persona con el enlace”.'); e.fatal = true; throw e; }
+      if (!/flip-|folderview/i.test(t)) throw new Error('Respuesta inesperada del proxy');
+    }).catch(e => { if (e.fatal) throw e; throw new Error('No se pudo leer la carpeta de Drive (' + ((e && e.message) || 'sin respuesta') + ')'); });
   }
   function parseDriveHtml(html){
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -641,29 +668,98 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     });
     return out;
   }
-  async function loadDriveFolder(id, depth, state){
-    const entries = parseDriveHtml(await fetchDriveHtml('https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(id)));
-    const items = [], subs = [];
-    for (const e of entries) {
-      if (e.isfolder) {
-        const f = { name: e.name, isfolder: true, folderid: e.id, children: [], modified: e.modified };
-        items.push(f); subs.push(f);
-      } else {
-        items.push({
-          name: e.name, isfolder: false, fileid: e.id, modified: e.modified,
-          isVideo: isVidName(e.name), isImage: isImgName(e.name),
-          thumbUrl: 'https://drive.google.com/thumbnail?id=' + e.id + '&sz=w600',
-          url: 'https://drive.google.com/file/d/' + e.id + '/view'
-        });
-      }
+  /* Drive API v3 con clave (opcional): directa, con CORS, ~0.3 s */
+  async function fetchDriveApi(id, key){
+    const out = []; let tok = '';
+    for (let page = 0; page < 10; page++) {
+      const url = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("'" + id + "' in parents and trashed=false") +
+        '&fields=' + encodeURIComponent('nextPageToken,files(id,name,mimeType,modifiedTime,size)') +
+        '&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&key=' + encodeURIComponent(key) + (tok ? '&pageToken=' + encodeURIComponent(tok) : '');
+      const c = new AbortController(); const to = setTimeout(() => c.abort(), 9000);
+      let r; try { r = await fetch(url, { signal: c.signal }); } finally { clearTimeout(to); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+      (j.files || []).forEach(f => out.push({ id: f.id, name: f.name, isfolder: f.mimeType === 'application/vnd.google-apps.folder', modified: f.modifiedTime || '', size: f.size ? Number(f.size) : undefined, mime: f.mimeType || '' }));
+      tok = j.nextPageToken || '';
+      if (!tok) break;
     }
-    if (depth < 3) {
-      await Promise.all(subs.map(async f => {
-        if (state.n++ >= 30) return;
-        try { f.children = await loadDriveFolder(f.folderid, depth + 1, state); } catch (e) { f.children = []; }
-      }));
-    }
-    return items;
+    return out;
+  }
+  async function fetchDriveEntries(id){
+    const key = (CFG.drive.apiKey || '').trim();
+    let apiErr;
+    if (key) { try { return await fetchDriveApi(id, key); } catch (e) { apiErr = e; console.warn('Drive API:', e.message); } }
+    try { return parseDriveHtml(await fetchDriveHtml('https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(id))); }
+    catch (e) { if (apiErr && !e.fatal) e.message += ' · API: ' + apiErr.message; throw e; }
+  }
+  function dcGet(id){ try { const r = localStorage.getItem(DC_PREFIX + id); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  function dcSet(id, entries){ try { localStorage.setItem(DC_PREFIX + id, JSON.stringify({ t: Date.now(), e: entries })); } catch (e) {} }
+  /* Entradas de una carpeta: usa caché si es reciente (maxAge ms), evita pedidos duplicados en vuelo */
+  function driveEntries(id, maxAge){
+    if (maxAge > 0) { const c = dcGet(id); if (c && Date.now() - c.t < maxAge) return Promise.resolve(c.e); }
+    if (driveLoading[id]) return driveLoading[id];
+    const p = fetchDriveEntries(id).then(e => { dcSet(id, e); return e; });
+    driveLoading[id] = p;
+    const clear = () => { delete driveLoading[id]; };
+    p.then(clear, clear);
+    return p;
+  }
+  function driveFileItem(e){
+    return {
+      name: e.name, isfolder: false, fileid: e.id, modified: e.modified, size: e.size,
+      isVideo: isVidName(e.name) || /^video\//.test(e.mime || ''), isImage: isImgName(e.name) || /^image\//.test(e.mime || ''),
+      thumbUrl: 'https://drive.google.com/thumbnail?id=' + e.id + '&sz=w600',
+      url: 'https://drive.google.com/file/d/' + e.id + '/view'
+    };
+  }
+  function indexFolders(items){ const m = {}; (items || []).forEach(x => { if (x.isfolder) m[x.folderid] = x; }); return m; }
+  /* Reutiliza los objetos de carpeta existentes para no perder lo ya cargado entre actualizaciones */
+  function driveItems(entries, prev){
+    return entries.map(e => {
+      if (!e.isfolder) return driveFileItem(e);
+      const f = (prev && prev[e.id]) || { name: e.name, isfolder: true, folderid: e.id, children: [], loaded: false };
+      f.name = e.name; f.modified = e.modified;
+      return f;
+    });
+  }
+  function driveTreeFromCache(id, depth){
+    const c = dcGet(id);
+    if (!c) return null;
+    return c.e.map(e => {
+      if (!e.isfolder) return driveFileItem(e);
+      const f = { name: e.name, isfolder: true, folderid: e.id, modified: e.modified, children: [], loaded: false };
+      if (depth < 3) { const sub = driveTreeFromCache(e.id, depth + 1); if (sub) { f.children = sub; f.loaded = true; } }
+      return f;
+    });
+  }
+  async function pool(list, n, fn){
+    let i = 0;
+    await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) { const x = list[i++]; await fn(x); } }));
+  }
+  async function loadDriveSub(f, maxAge){
+    const run = hydrateRun;
+    const entries = await driveEntries(f.folderid, maxAge);
+    if (run !== hydrateRun) return;
+    f.children = driveItems(entries, indexFolders(f.children));
+    f.loaded = true; f.loadError = false;
+    refreshDriveView();
+  }
+  /* Carga el resto de carpetas en segundo plano (4 a la vez) sin bloquear la vista */
+  async function hydrateDrive(items, depth, fresh, state){
+    state = state || { n: 0 };
+    const run = hydrateRun;
+    await pool(items.filter(x => x.isfolder), 4, async f => {
+      if (run !== hydrateRun || state.n++ >= 80) return;
+      try { await loadDriveSub(f, fresh ? 0 : 120000); } catch (e) { f.loadError = true; refreshDriveView(); return; }
+      if (depth < 3 && run === hydrateRun) await hydrateDrive(f.children, depth + 1, fresh, state);
+    });
+  }
+  function refreshDriveView(force){
+    itemsAll = currentFolder();
+    renderCrumbs();
+    const cur = path[path.length - 1];
+    const sig = JSON.stringify([path.map(x => x.folderid), itemsAll.map(x => [x.name, x.isfolder ? x.folderid : x.fileid, x.modified, x.size, x.isfolder ? (x.loaded ? 1 : 0) : 0]), cur ? [cur.loaded ? 1 : 0, cur.loadError ? 1 : 0] : 0]);
+    if (force || sig !== lastView || !document.querySelector('#gal .card')) { lastView = sig; applyFilterAndRenderGrid(); }
   }
 
   function updateTopLinks(){
@@ -747,6 +843,10 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
   function openFolder(it){
     path.push(it);
     goTo(path.length);
+    if (CFG.provider === 'drive' && !it.loaded) {
+      it.loadError = false;
+      loadDriveSub(it, 120000).catch(() => { it.loadError = true; refreshDriveView(true); });
+    }
   }
 
   function renderShell(){
@@ -786,6 +886,13 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     if (!gal || !cnt) return;
     const total = list.length;
     cnt.textContent = total === 1 ? '1 elemento' : (total + ' elementos') + (t ? ' (filtrados)' : '');
+    const curF = path[path.length - 1];
+    if (total === 0 && !t && CFG.provider === 'drive' && curF && !curF.loaded) {
+      gal.replaceChildren(curF.loadError
+        ? el('div', { class: 'empty', style: 'grid-column:1/-1' }, el('p', {}, 'No se pudo abrir esta carpeta.'), el('button', { class: 'btn', type: 'button', onClick: () => { curF.loadError = false; applyFilterAndRenderGrid(); loadDriveSub(curF, 0).catch(() => { curF.loadError = true; refreshDriveView(true); }); } }, '↻ Reintentar'))
+        : el('p', { class: 'empty', style: 'grid-column:1/-1' }, '⏳ Cargando carpeta…'));
+      return;
+    }
     if (total === 0){
       gal.replaceChildren(el('p', { class: 'empty', style: 'grid-column:1/-1' },
         t ? '😕 No encontramos coincidencias. Prueba con otro nombre.' : 'No hay archivos para mostrar.'
@@ -813,7 +920,11 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     } else if (thumbUrl) {
       const img = el('img', { alt: name, loading: 'lazy' });
       img.onload = () => thumb.classList.add('has-thumb');
-      img.onerror = () => { thumb.classList.add('ok'); thumb.innerHTML=''; thumb.append(el('span',{style:'font-size:42px;opacity:.9'}, isVid?'🎬':'🖼️'), isVid?el('span',{class:'play'},'▶'):null); };
+      img.onerror = () => {
+        if (!img.dataset.r && /drive\.google\.com\/thumbnail/.test(thumbUrl)) { img.dataset.r = '1'; setTimeout(() => { img.src = thumbUrl + '&r=' + Date.now(); }, 1200); return; }
+        thumb.classList.add('ok'); thumb.innerHTML=''; thumb.append(el('span',{style:'font-size:42px;opacity:.9'}, isVid?'🎬':'🖼️'), isVid?el('span',{class:'play'},'▶'):null);
+      };
+      img.referrerPolicy = 'no-referrer';
       img.src = thumbUrl;
       thumb.append(img);
       if (isVid) thumb.append(el('span', { class: 'play' }, '▶'));
@@ -861,15 +972,20 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     }
     if (CFG.provider === 'drive') {
       const gid = it.fileid;
-      const dl = 'https://drive.google.com/uc?export=download&id=' + gid;
-      if (it.isImage || isImgName(it.name)) return { play: 'https://drive.google.com/thumbnail?id=' + gid + '&sz=w2000', download: dl };
-      return { frame: 'https://drive.google.com/file/d/' + gid + '/preview', play: it.url, download: dl };
+      const dl = 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(gid) + '&export=download&confirm=t';
+      if (it.isImage || isImgName(it.name)) return { play: 'https://drive.google.com/thumbnail?id=' + gid + '&sz=w2000', download: dl, direct: true };
+      return { frame: 'https://drive.google.com/file/d/' + gid + '/preview', play: it.url, download: dl, direct: true };
     }
-    const res = await fetch('https://api.pcloud.com/getpublinkdownload?code=' + encodeURIComponent(CFG.pcloud.code) + '&fileid=' + encodeURIComponent(it.fileid) + '&forcedownload=0', { cache: 'no-store' });
-    const data = await res.json();
-    if (data.result !== 0) throw new Error(data.error || 'No disponible');
-    const url = 'https://' + data.hosts[0] + data.path;
-    return { play: url, download: url };
+    /* pCloud: un enlace para reproducir (inline) y otro con forcedownload=1 que el navegador baja directo, sin abrir pestaña */
+    const base = 'https://api.pcloud.com/getpublinkdownload?code=' + encodeURIComponent(CFG.pcloud.code) + '&fileid=' + encodeURIComponent(it.fileid);
+    const getLink = async (force) => {
+      const res = await fetch(base + '&forcedownload=' + force, { cache: 'no-store' });
+      const data = await res.json();
+      if (data.result !== 0) throw new Error(data.error || 'No disponible');
+      return 'https://' + data.hosts[0] + data.path;
+    };
+    const [play, download] = await Promise.all([getLink(0), getLink(1)]);
+    return { play, download, direct: true };
   }
 
   let lbToken = 0;
@@ -898,12 +1014,14 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
       else if (it.isImage || isImgName(name)) view = el('img', { src: u.play, alt: name, style: media });
       else view = el('p', { class: 'empty' }, 'Vista previa no disponible. Usa el botón Descargar.');
       stage.replaceChildren(view);
+      dl.target = u.direct ? '_self' : '_blank';
       dl.href = u.download;
       dl.hidden = false;
     } catch (e) {
       console.error(e);
       if (token !== lbToken) return;
       stage.replaceChildren(el('p', { class: 'empty' }, 'No se pudo abrir el archivo. Intenta de nuevo en un momento.'));
+      dl.target = '_blank';
       dl.href = it.url || currentOriginUrl() || '#';
       dl.hidden = false;
     }
@@ -920,6 +1038,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     if (statusEl) { statusEl.textContent = 'Actualizando…'; statusEl.style.color = 'var(--mut)'; }
     try {
       let same = false;
+      if (CFG.provider !== 'drive') driveGid = '';
       if (CFG.provider === 'pcloud') {
         const apiUrl = 'https://api.pcloud.com/showpublink?code=' + encodeURIComponent(CFG.pcloud.code);
         const res = await fetch(apiUrl, { method: 'GET', cache: 'no-store' });
@@ -950,12 +1069,21 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
       } else if (CFG.provider === 'drive') {
         const gid = driveFolderId(CFG.drive.folderUrl);
         if (!gid) throw new Error('Pega el enlace de la carpeta pública de Drive en Admin.');
-        rootItems = await loadDriveFolder(gid, 0, { n: 0 });
-        itemsAll = currentFolder();
-        const sig = JSON.stringify(rootItems);
-        same = sig === lastData && !!document.querySelector('#gal .card');
-        lastData = sig;
-        renderCrumbs();
+        if (gid !== driveGid) { driveGid = gid; hydrateRun++; rootItems = []; path = []; lastData = ''; lastView = ''; }
+        if (!rootItems.length) {
+          const cached = driveTreeFromCache(gid, 0);
+          if (cached) { rootItems = cached; refreshDriveView(true); if (statusEl) statusEl.textContent = 'Actualizando…'; }
+        }
+        let entries;
+        try { entries = await driveEntries(gid, 0); }
+        catch (e1) { if (e1.fatal || /pública/.test(e1.message)) throw e1; await new Promise(r => setTimeout(r, 1200)); entries = await driveEntries(gid, 0); }
+        driveRetry = 0;
+        rootItems = driveItems(entries, indexFolders(rootItems));
+        refreshDriveView();
+        hydrateDrive(rootItems, 1, !!showBurst);
+        const curF = path[path.length - 1];
+        if (curF) loadDriveSub(curF, 0).catch(() => {});
+        same = true;
       } else if (CFG.provider === 'onedrive') {
         if (!(CFG.onedrive.folderUrl || '').trim()) throw new Error('Pega el enlace de la carpeta pública de OneDrive en Admin.');
         try { same = applyTree(await loadOneDrive('', 0, { n: 0 })); }
@@ -974,6 +1102,11 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
       if (showBurst) burst(90);
     } catch (err) {
       console.error(err);
+      if (CFG.provider === 'drive' && ++driveRetry <= 3) setTimeout(() => loadContents(false), 4000 * driveRetry);
+      if (CFG.provider === 'drive' && rootItems.length && document.querySelector('#gal .card')) {
+        if (statusEl) { statusEl.textContent = 'Sin conexión con Drive: mostrando lo último guardado. Reintentando…'; statusEl.style.color = '#ffb454'; }
+        return;
+      }
       const cnt = document.getElementById('cnt');
       if (cnt) cnt.textContent = 'No disponible';
       const gal = document.getElementById('gal');
@@ -1092,6 +1225,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     const publicUrlIn = el('input', { type: 'text', id: 'ap_publicUrl', value: CFG.pcloud.publicUrl || '' });
     const driveUrlIn = el('input', { type: 'text', id: 'ap_driveUrl', value: CFG.drive.folderUrl || '', placeholder: 'https://drive.google.com/drive/folders/...' });
     const driveProxyIn = el('input', { type: 'text', id: 'ap_driveProxy', value: CFG.drive.proxy || '', placeholder: 'https://mi-proxy.workers.dev/?url={url}' });
+    const driveKeyIn = el('input', { type: 'text', id: 'ap_driveKey', value: CFG.drive.apiKey || '', placeholder: 'AIza… (opcional, recomendado)', autocomplete: 'off', spellcheck: 'false' });
     const odUrlIn = el('input', { type: 'text', id: 'ap_odUrl', value: CFG.onedrive.folderUrl || '', placeholder: 'https://1drv.ms/f/s!...' });
     const mfUrlIn = el('input', { type: 'text', id: 'ap_mfUrl', value: CFG.mediafire.folderUrl || '', placeholder: 'https://www.mediafire.com/folder/...' });
 
@@ -1118,7 +1252,10 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
     const driveBox = el('div', { id: 'boxDrive', hidden: true },
       el('label', {}, 'Enlace de la carpeta pública de Google Drive'),
       driveUrlIn,
-      el('div', { class: 'hint' }, 'La carpeta debe estar compartida como “Cualquier persona con el enlace”.')
+      el('div', { class: 'hint' }, 'La carpeta debe estar compartida como “Cualquier persona con el enlace”.'),
+      el('label', {}, 'API key de Google Drive (opcional, hace que cargue casi al instante)'),
+      driveKeyIn,
+      el('div', { class: 'hint' }, 'Google Cloud Console → habilita “Google Drive API” → Credenciales → Crear clave de API → restringe por sitio web (tu dominio de GitHub Pages) y solo a Drive API.')
     );
     const odBox = el('div', { id: 'boxOd', hidden: true },
       el('label', {}, 'Enlace público de la carpeta de OneDrive'),
@@ -1162,6 +1299,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
         CFG.onedrive.folderUrl = (odUrlIn.value || '').trim();
         CFG.mediafire.folderUrl = (mfUrlIn.value || '').trim();
         CFG.drive.proxy = (driveProxyIn.value || '').trim();
+        CFG.drive.apiKey = (driveKeyIn.value || '').trim();
       }
       CFG.brand.enabled = !!enabledIn.checked;
       CFG.brand.showOnLoad = !!showOnLoadIn.checked;
