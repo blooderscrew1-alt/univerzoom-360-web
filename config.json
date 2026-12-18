@@ -5,7 +5,7 @@
     "publicUrl": "https://u.pcloud.link/publink/show?code=kZrv41JZ7Gh2agDhstHqs53MicF14LsBPvdqYPNobdJhwGlqwpGu"
   },
   "drive": {
-    "folderUrl": "https://drive.google.com/drive/folders/1KKtofH6BhQV7dq3wWn8H8y5GMJlN-kO1?usp=sharing",
+    "folderUrl": "https://drive.google.com/drive/folders/1KKtofH6BhQV7dq3wWn8H8y5GMJlN-kO1",
     "proxy": ""
   },
   "onedrive": {
@@ -32,5 +32,5 @@
     "x": "",
     "website": ""
   },
-  "updated": 1797573131263
+  "updated": 1797573527385
 }
